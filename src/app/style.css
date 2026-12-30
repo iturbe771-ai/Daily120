@@ -210,6 +210,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
 .axis .minute{height:10px;background:var(--dim)}
 .axis i:first-child{margin-left:0}.axis i:nth-child(7){margin-left:-2px}
 .axis span{line-height:1}.axis span:nth-last-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.result .tabs{margin-top:20px}.result section.panel,.result .panel>.pace{margin-top:0;padding-top:20px;border-top:0}.panel .facts{margin-top:18px}.panel .link{display:block;margin-top:10px}
 .soon{display:grid;place-items:center;height:96px;margin-top:12px;border-radius:14px;border:2px dashed var(--line);color:var(--dim)}
 .result header{margin-bottom:14px}
 .pace .axis+.note{margin-top:14px}

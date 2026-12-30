@@ -57,7 +57,11 @@ await test('phone: a whole daily round with the number pad', async () => {
   await page.clock.runFor(60_000);
   assert.equal(await page.textContent('.result h1'), '46');
   assert.match(await page.textContent('.result header'), /Round 1/);
-  assert.deepEqual(await page.locator('.result .facts dd').allTextContents(), ['41', '41', '1'], 'run, best run, wrong');
+  assert.deepEqual([await page.isVisible('#everyone'), await page.isVisible('.pace')], [true, false], 'one tab at a time');
+  await page.tap('#panel [data-tab="1"]'); await fits(page, 'you'); await page.screenshot({ path: 'test-output/phone-you.png', fullPage: true });
+  assert.deepEqual(await page.locator('.facts dd:visible').allTextContents(), ['46.0', '46'], 'average so far, best'); assert.equal(await page.isVisible('#everyone'), false);
+  await page.tap('#panel [data-tab="2"]'); assert.ok(await page.isVisible('.pace'));
+  assert.deepEqual(await page.locator('.facts dd:visible').allTextContents(), ['41', '41', '1'], 'run, best run, wrong');
   await fits(page, 'result'); await page.screenshot({ path: 'test-output/phone-result.png', fullPage: true });
   assert.equal(await page.textContent('.result .main'), 'Share', 'sharing is the main action after a daily round');
   await page.tap('#home');

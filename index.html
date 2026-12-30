@@ -226,6 +226,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
 .axis .minute{height:10px;background:var(--dim)}
 .axis i:first-child{margin-left:0}.axis i:nth-child(7){margin-left:-2px}
 .axis span{line-height:1}.axis span:nth-last-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.result .tabs{margin-top:20px}.result section.panel,.result .panel>.pace{margin-top:0;padding-top:20px;border-top:0}.panel .facts{margin-top:18px}.panel .link{display:block;margin-top:10px}
 .soon{display:grid;place-items:center;height:96px;margin-top:12px;border-radius:14px;border:2px dashed var(--line);color:var(--dim)}
 .result header{margin-bottom:14px}
 .pace .axis+.note{margin-top:14px}
@@ -1109,6 +1110,10 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     window.addEventListener("keydown", finish2);
     return finish2;
   }
+  var averages = (all) => {
+    const last = (n) => mean(all.slice(-n).map((r) => r.score)).toFixed(1);
+    return all.length < 7 ? [["Average so far", last(7)]] : [["7-game average", last(7)], ...all.length < 30 ? [] : [["30-game average", last(30)]]];
+  };
   function resultScreen(root2, { saved, result }, before, go) {
     const daily = saved.kind === "daily";
     const ops = secondsByOperation(result.answered), longest = Math.max(...ops.map((o) => o.seconds), 0.1);
@@ -1122,13 +1127,15 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before)}</p><b id="live" aria-hidden="true"></b></div></div>
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
-      ${history.length > 1 ? `<section><h2>${daily ? "Daily" : "Practice"} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ""}
-      <div class="actions">${daily ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>' : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
-      ${daily ? `<section id="everyone">${everyoneHtml(saved, usual)}</section>` : ""}
+      ${!daily && history.length > 1 ? `<section><h2>Practice rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: false })}</section>` : ""}
+      <div class="actions">${daily ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>' : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
+      ${daily ? `${tabs("panel", ["Everyone", "You", "Pace"], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
+      <section class="panel" hidden><h2>Daily rounds</h2>${history.length > 1 ? historyChart(history, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages(history), ["Best", Math.max(...history.map((r) => r.score))]])}<button class="link" id="progress">Progress</button></section>
+      <div class="panel" hidden>` : ""}
       ${sections(result.sections, before)}
       ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
-      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}
+      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}${daily ? "</div>" : ""}
     </div>
   </main>`;
     onShare(root2.querySelector("#share"), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
@@ -1136,6 +1143,13 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     if (everyone) void count(saved).then(() => {
       everyone.innerHTML = everyoneHtml(saved, usual);
     });
+    const buttons = [...root2.querySelectorAll("#panel [data-tab]")], panels = [...root2.querySelectorAll(".panel")];
+    buttons.forEach((b, i) => b.addEventListener("click", () => {
+      panels.forEach((p, k) => {
+        p.hidden = k !== i;
+      });
+      buttons.forEach((o, k) => o.setAttribute("aria-pressed", String(k === i)));
+    }));
     el(root2, "#again").addEventListener("click", go.practise);
     root2.querySelector("#progress")?.addEventListener("click", go.progress);
     el(root2, "#home").addEventListener("click", go.home);
