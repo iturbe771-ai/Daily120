@@ -1,6 +1,8 @@
-# Numbat (working title)
+# The 120
 
-A daily mental arithmetic game: as many right answers as you can in 120 seconds. Stage 1 prototype.
+120 seconds, as many sums as you can. A daily mental arithmetic game. Stage 1 prototype.
+
+Numbat, the moonlit version being tested beside it, is a separate repository: iturbe771-ai/Numbat.
 
 **Play it:** https://iturbe771-ai.github.io/Daily120/
 

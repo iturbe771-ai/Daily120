@@ -37,7 +37,7 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
 
 ## Brand
-Working name: Numbat, provisional until trademark checks before public launch. A small mint silhouette with a striped back sits beside the name on the home and results screens. The favicon is a bolder head and shoulders. Never during play. Not an animal-themed game.
+Name: The 120. Description: 120 seconds, as many sums as you can. The name alone sits on the home and results screens, never during play. The icon is 120 in mint on navy.
 
 ## Words on screen
 The fewest words that carry the meaning. Fragments are fine, full sentences are not needed. If a screen works without a line of text, leave the line out.

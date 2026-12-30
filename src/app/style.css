@@ -24,7 +24,7 @@ small,.small{font-size:14px;color:var(--dim)}
 
 .home h1{font-size:min(41vw,196px);margin:4px 0 0;text-align:center;text-indent:-.05em}
 .round{margin-top:min(4vh,28px);color:var(--dim);text-align:center}
-.home .lead{font-size:25px;line-height:1.25;font-weight:600;margin:14px 0 20px;text-align:center}
+.home .lead{text-wrap:balance;font-size:25px;line-height:1.25;font-weight:600;margin:14px 0 20px;text-align:center}
 .home .main{margin-top:26px}
 .home .note{text-align:center;margin-top:12px}
 .home .foot{margin-top:auto;padding-top:20px}
@@ -203,8 +203,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
 .sections b em{font-style:normal;font-weight:600;font-size:13px;line-height:1.1}
 .sections small{font-size:11px;letter-spacing:-.02em;white-space:nowrap}
 
-.brand{display:inline-flex;align-items:center;gap:9px;font-size:20px}
-.mark{height:21px;width:auto;color:var(--mint);flex:none}
+.brand{font-size:20px}
 .axis{position:relative;height:30px;margin:-2px 0 0;font-size:12px;color:var(--dim);display:flex;justify-content:space-between;align-items:flex-end}
 .axis::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;border-radius:1px;background:var(--mark)}
 .axis i{position:absolute;top:0;width:2px;height:6px;margin-left:-1px;background:var(--mark)}

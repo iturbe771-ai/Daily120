@@ -23,7 +23,7 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
     <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ''}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
     <p class="round">Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : '120'}</h1>
-    <p class="lead">${today ? 'today' : 'seconds. Max sums'}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ''}
+    <p class="lead">${today ? 'today' : 'seconds, as many sums as you can'}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ''}
     ${stripHtml(new Array(120).fill(0), 'One mark for each of the 120 seconds')}
     ${today
       ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>'

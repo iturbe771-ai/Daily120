@@ -239,7 +239,7 @@ await test('race: passing your best is marked', async () => {
 await test('sharing: a phone opens its share screen, a computer copies, and closing it is harmless', async () => {
   const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
   const spy = (outcome) => `;window.sent=[];navigator.share=(d)=>{sent.push(d);return ${outcome}};Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{sent.push('copied '+t)}}});`;
-  const want = `Numbat #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n\nBeat me: ${url}`;
+  const want = `The 120 #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n\nBeat me: ${url}`;
   let page = await open(phone, { seed: seedWith(today) + spy('Promise.resolve()') });
   await shot(page, 'home-share'); await fits(page, 'home with share'); await page.tap('#share');
   assert.deepEqual(await page.evaluate(() => sent), [{ text: want }]);
@@ -332,12 +332,12 @@ await test('progress: ranked and practice stay apart, with averages only when ea
 
 await test('branding: on home and results, never during play, and no made-up players anywhere', async () => {
   const page = await open(phone);
-  assert.equal(await page.title(), 'Numbat'); assert.ok(await page.isVisible('.home .brand .mark'));
+  assert.equal(await page.title(), 'The 120'); assert.ok(await page.isVisible('.home .brand'));
   assert.equal(await page.$('#preview'), null);
   await page.tap('#go'); await page.clock.runFor(2_200);
-  assert.equal(await page.$('.brand'), null); assert.doesNotMatch(await page.textContent('main'), /Numbat/);
+  assert.equal(await page.$('.brand'), null); assert.doesNotMatch(await page.textContent('main'), /The 120/);
   await tap(page, await answer(page)); await page.clock.runFor(125_000);
-  assert.ok(await page.isVisible('.result .brand .mark')); assert.match(await page.textContent('.result'), /Chart coming soon/);
+  assert.ok(await page.isVisible('.result .brand')); assert.match(await page.textContent('.result'), /Chart coming soon/);
   assert.equal(await page.locator('.axis i').count(), 7); await fits(page, 'branded results');
   assert.doesNotMatch(await page.textContent('.result'), /Austral|Priya/);
 });
