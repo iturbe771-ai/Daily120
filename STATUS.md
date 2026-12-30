@@ -10,7 +10,7 @@ Daily round, practice, number pad, keyboard and numeric keypad, race, runs, stre
 - Scores live in one browser at one web address. Moving address starts a new history.
 - Results are checked only by the page itself, so prototype scores are not equal to future ranked results.
 - Practice is open to everyone for testing.
-- Friends groups and the score counter are live but trust the scores they are sent. Country rankings are not built.
+- Friends groups and the score counter are live but trust the scores they are sent. Country is chosen by the player.
 - The font loads from Google. Host it ourselves before launch.
 
 ## Next

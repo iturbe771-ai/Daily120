@@ -4,6 +4,7 @@ import { shareText } from '../engine/share.ts';
 import { paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
 import { averages } from './daytabs.ts';
+import { countryPanel } from './country.ts';
 import { friendsPanel } from './friends.ts';
 import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
 import { betterThan, count, everyoneHtml } from './everyone.ts';
@@ -100,7 +101,8 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
       <div class="actions">${daily
         ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>'
         : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
-      ${daily ? `${tabs('panel', ['Everyone', 'Friends', 'You', 'Pace'], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
+      ${daily ? `${tabs('panel', ['Everyone', 'Country', 'Friends', 'You', 'Pace'], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
+      <section class="panel" id="country-tab" hidden></section>
       <section class="panel" id="friends" hidden></section>
       <section class="panel" hidden><h2>Daily rounds</h2>${history.length > 1 ? historyChart(history, { show: 30, height: 150, byDate: true }) : ''}${facts([...averages(history), ['Best', Math.max(...history.map((r) => r.score))]])}<button class="link" id="progress">Progress</button></section>
       <div class="panel" hidden>` : ''}
@@ -115,7 +117,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
   onShare(root.querySelector('#share'), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
   const everyone = root.querySelector('#everyone');
   const counted = daily ? count(saved) : Promise.resolve(), friends = root.querySelector<HTMLElement>('#friends');
-  if (friends) friendsPanel(friends, counted);
+  if (friends) { friendsPanel(friends, counted); countryPanel(el(root, '#country-tab'), saved, usual, counted); }
   if (everyone) void counted.then(() => { everyone.innerHTML = everyoneHtml(saved, usual); });
   const buttons = [...root.querySelectorAll('#panel [data-tab]')], panels = [...root.querySelectorAll<HTMLElement>('.panel')];
   buttons.forEach((b, i) => b.addEventListener('click', () => {

@@ -55,6 +55,9 @@ export const store = {
   setClubs: (c: { day: string; clubs: unknown }) => write('d120.clubs', c),
   nick: () => read('d120.nick', ''),
   setNick: (name: string) => write('d120.nick', name),
+  /** Chosen by the player, as two letters. */
+  country: () => read('d120.country', ''),
+  setCountry: (code: string) => write('d120.country', code),
   testCounter: () => read('d120.testCounter', false),
   autoClear: () => read('d120.autoClear', true),
   setAutoClear: (on: boolean) => write('d120.autoClear', on),

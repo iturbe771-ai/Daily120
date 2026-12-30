@@ -58,9 +58,9 @@ await test('phone: a whole daily round with the number pad', async () => {
   assert.equal(await page.textContent('.result h1'), '46');
   assert.match(await page.textContent('.result header'), /Round 1/);
   assert.deepEqual([await page.isVisible('#everyone'), await page.isVisible('.pace')], [true, false], 'one tab at a time');
-  await page.tap('#panel [data-tab="2"]'); await fits(page, 'you'); await page.screenshot({ path: 'test-output/phone-you.png', fullPage: true });
+  await page.tap('#panel [data-tab="3"]'); await fits(page, 'you'); await page.screenshot({ path: 'test-output/phone-you.png', fullPage: true });
   assert.deepEqual(await page.locator('.facts dd:visible').allTextContents(), ['46.0', '46'], 'average so far, best'); assert.equal(await page.isVisible('#everyone'), false);
-  await page.tap('#panel [data-tab="3"]'); assert.ok(await page.isVisible('.pace'));
+  await page.tap('#panel [data-tab="4"]'); assert.ok(await page.isVisible('.pace'));
   assert.deepEqual(await page.locator('.facts dd:visible').allTextContents(), ['41', '41', '1'], 'run, best run, wrong');
   await fits(page, 'result'); await page.screenshot({ path: 'test-output/phone-result.png', fullPage: true });
   assert.equal(await page.textContent('.result .main'), 'Share', 'sharing is the main action after a daily round');
@@ -69,7 +69,7 @@ await test('phone: a whole daily round with the number pad', async () => {
   await page.reload();
   assert.doesNotMatch(await page.textContent('#go'), /today/, 'the daily round cannot be played twice');
   assert.match(await page.textContent('.recent'), /Daily rounds.*46/s, 'home shows daily results');
-  assert.ok(await page.isVisible('#everyone')); await page.tap('.recent [data-tab="3"]');
+  assert.ok(await page.isVisible('#everyone')); await page.tap('.recent [data-tab="4"]');
   assert.deepEqual(await page.locator('.facts dd:visible').allTextContents(), ['41', '1', '1'], 'pace is still there after a reload'); assert.equal(await page.isVisible('#everyone'), false); await fits(page, 'home pace');
   await page.clock.runFor(13 * 3_600_000); await page.reload();
   assert.match(await page.textContent('#go'), /today/, 'a new round opens after midnight UTC');
@@ -276,8 +276,8 @@ await test('counter: sends one score, shows and shares the percentage, and copes
   }
   page = await visit([[12, 3], [20, 1]], false); assert.equal(page.asked.length, 0, 'test copies never count');
 });
-await test('counter: the chart appears on real results from 50 players', async () => {
-  for (const [reply, chart] of [[[[10, 40], [20, 9], [1, 1]], true], [[[10, 40], [20, 5]], false]]) {
+await test('counter: the chart shows real results however few', async () => {
+  for (const [reply, chart] of [[[[10, 40], [20, 9], [1, 1]], true], [[[10, 1], [20, 1]], true]]) {
     const page = await open(phone, { seed: "localStorage['d120.testCounter']='true'" });
     await page.route(/supabase\.co/, (r) => r.fulfill({ json: reply, headers: { 'access-control-allow-origin': '*' } }));
     await page.tap('#go'); await page.clock.runFor(2_200); for (let i = 0; i < 12; i++) await tap(page, await answer(page));
@@ -352,13 +352,13 @@ await test('friends: create a group, invite, join by link, rank, and never trust
     await page.reload(); return page;
   };
   const you = await device(20);
-  assert.deepEqual(await you.locator('#panel button').allTextContents(), ['Everyone', 'Friends', 'You', 'Pace']);
-  await you.tap('#panel [data-tab="1"]'); await you.fill('#nick', '<img src=x onerror=alert(1)>'.slice(0, 16)); await you.fill('#club', 'Sunday'); await you.tap('.join .second');
+  assert.deepEqual(await you.locator('#panel button').allTextContents(), ['Everyone', 'Country', 'Friends', 'You', 'Pace']);
+  await you.tap('#panel [data-tab="2"]'); await you.fill('#nick', '<img src=x onerror=alert(1)>'.slice(0, 16)); await you.fill('#club', 'Sunday'); await you.tap('.join .second');
   await you.waitForSelector('.league'); assert.equal(await you.locator('.league img').count(), 0); await you.tap('[data-invite]');
   const link = (await you.evaluate(() => sent))[0].split('\n')[1]; assert.equal(link, `${url}#join-${code}`);
   const friend = await device(30); await friend.goto('about:blank'); await friend.goto(link);
   await friend.fill('#nick', 'Tom'); await friend.tap('.main'); await friend.waitForSelector('.joining .league'); await friend.tap('.main');
-  await friend.tap('#panel [data-tab="1"]'); await friend.waitForSelector('.league'); await friend.waitForTimeout(300);
+  await friend.tap('#panel [data-tab="2"]'); await friend.waitForSelector('.league'); await friend.waitForTimeout(300);
   assert.match(await friend.textContent('.league li:first-child'), /1Tom30/); await fits(friend, 'friends');
   await friend.goto('about:blank'); await friend.goto(`${url}#join-ffffffffffff`); await friend.waitForFunction(() => /not found/.test(document.querySelector('h1')?.textContent)); await friend.tap('.main'); assert.ok(await friend.$('.home'));
   assert.deepEqual([...you.problems, ...friend.problems], []);
@@ -371,7 +371,7 @@ await test('branding: on home and results, never during play, and no made-up pla
   await page.tap('#go'); await page.clock.runFor(2_200);
   assert.equal(await page.$('.brand'), null); assert.doesNotMatch(await page.textContent('main'), /The 120/);
   await tap(page, await answer(page)); await page.clock.runFor(125_000);
-  assert.ok(await page.isVisible('.result .brand')); assert.match(await page.textContent('.result'), /Chart coming soon/);
+  assert.ok(await page.isVisible('.result .brand')); assert.match(await page.textContent('.result'), /No scores yet/);
   assert.equal(await page.locator('.axis i').count(), 7); await fits(page, 'branded results');
   assert.doesNotMatch(await page.textContent('.result'), /Austral|Priya/);
 });
