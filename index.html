@@ -237,6 +237,8 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
 .field{display:block;margin-top:14px;color:var(--dim);font-size:15px}.field input{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--ground);color:var(--ink);font:inherit;font-size:18px;font-weight:700}.field input:focus{outline:0;border-color:var(--mint)}
 .join .second,.join .main{margin-top:16px}.club{margin-top:18px!important;padding-top:0!important;border-top:0!important}.club-row{display:flex;align-items:center;gap:18px;margin-top:12px}.club-row .second{flex:1;margin:0}.panel .club-row .link{margin:0;color:var(--dim)}.league li>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .joining header{margin-bottom:18px}.joining .league{margin:18px 0 24px;width:100%}.joining form{width:100%;text-align:left}
+.answers header{display:flex;justify-content:space-between;align-items:center;height:44px}.answers header strong{font-size:20px}.answers .second{margin-top:20px}
+.answer-list{list-style:none;padding:0;margin:12px 0 0}.answer-list li{display:grid;grid-template-columns:30px 1fr auto 52px;gap:8px;align-items:center;min-height:42px;border-bottom:1px solid var(--line);font-size:17px}.answer-list li>span:first-child,.answer-list small{color:var(--dim);font-size:14px}.answer-list small{text-align:right}.answer-list s{color:var(--red)}.answer-list .missed b{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -652,6 +654,8 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     /** Chosen by the player, as two letters. */
     country: () => read("d120.country", ""),
     setCountry: (code) => write("d120.country", code),
+    log: () => read("d120.log", null),
+    setLog: (log) => write("d120.log", log),
     testCounter: () => read("d120.testCounter", false),
     autoClear: () => read("d120.autoClear", true),
     setAutoClear: (on) => write("d120.autoClear", on),
@@ -868,273 +872,6 @@ ${pageLink()}#join-${c.code}`);
     });
   }
 
-  // src/engine/share.ts
-  var SQUARE = { ahead: "🟩", level: "🟨", behind: "⬜" };
-  function shareText(round, before, link, extra = []) {
-    const gaps = paceGaps(round.sections, before.map((r) => r.sections));
-    return [
-      `The 120 #${roundNumber(Date.parse(round.day))}`,
-      `${round.score} correct in 120 seconds`,
-      gaps.map((g) => SQUARE[paceOf(g)]).join(""),
-      ...extra,
-      "",
-      `Beat me: ${link}`
-    ].join("\n");
-  }
-
-  // src/app/country.ts
-  var GAME2 = "120";
-  var CODES = "AD AE AF AG AI AL AM AO AR AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FO FR GA GB GD GE GH GI GL GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ");
-  var names = (() => {
-    try {
-      return new Intl.DisplayNames(["en"], { type: "region" });
-    } catch {
-      return null;
-    }
-  })();
-  var nameOf = (code) => names?.of(code) ?? code;
-  function countryPanel(box, round, average, ready) {
-    const pick = () => {
-      const list = CODES.map((c) => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1]));
-      box.innerHTML = `<h2>Your country</h2><label class="field">Country<select id="country"><option value="">Choose</option>${list.map(([c, n]) => `<option value="${c}"${c === store.country() ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
-      const select = el(box, "select");
-      select.addEventListener("change", () => {
-        if (select.value) {
-          store.setCountry(select.value);
-          void show2();
-        }
-      });
-    };
-    const show2 = async () => {
-      const code = store.country(), name = nameOf(code);
-      box.innerHTML = `<h2>${name}</h2><p class="soon">One moment</p>`;
-      await ready;
-      const pairs = await ask("country_today", { p_game: GAME2, p_player: store.player(), p_country: code, p_day: round.day });
-      if (!box.isConnected || code !== store.country()) return;
-      const counts = new Map(isPairs(pairs) ? pairs : []), s = standing(counts, round.score);
-      box.innerHTML = `<h2>${s && s.betterThan > 0 ? `Better than ${s.betterThan}% in ${name}` : name}</h2>${s ? distributionChart(counts, round.score, average, s.median) + playersToday(s.players) : `<p class="soon">${pairs ? "No scores yet" : "No connection"}</p>`}<button class="link" id="change">Change country</button>`;
-      el(box, "#change").addEventListener("click", pick);
-    };
-    if (store.country()) void show2();
-    else pick();
-  }
-
-  // src/app/results.ts
-  var NAMES = { "+": "Addition", "-": "Subtraction", "×": "Multiplication", "÷": "Division" };
-  function comparison(saved, before) {
-    const { score } = saved;
-    if (!score) return '<b class="below">None right</b><small>Counts as 0</small>';
-    const scores = before.map((r) => r.score), best = Math.max(...scores);
-    const second = !before.length ? "First score" : score > best ? `<em>New best, +${score - best}</em>` : score === best ? "Equals best" : `Best ${best}`;
-    if (saved.kind === "daily") {
-      const today = againstToday(saved);
-      return `<b class="${today.includes("below") ? "below" : ""}">${today || "First in today"}</b><small>${second}</small>`;
-    }
-    if (!before.length) return "<b>First score</b><small>Now beat it</small>";
-    const gap = Math.round(score - mean(scores.slice(-30))), average = before.length < 30 ? "average so far" : "30-game average";
-    return `<b class="${gap < 0 ? "below" : ""}">${gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? "above" : "below"} ${average}`}</b><small>${second}</small>`;
-  }
-  var AXIS2 = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? "" : ' class="minute"'} style="left:${i / 6 * 100}%"></i>`).join("")}<span>0</span><span>1 min</span><span>2 min</span></div>`;
-  function sections(now, before) {
-    const gaps = paceGaps(now, before.map((r) => r.sections));
-    const cells = now.map((n, i) => {
-      const gap = gaps[i];
-      const look = paceOf(gap);
-      return `<li class="${look}"><b>${n}<em>${signed(gap)}</em></b></li>`;
-    }).join("");
-    return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS2}<p class="note">+/− vs your ${before.length ? "average" : "pace this round"}</p></section>`;
-  }
-  var REPLAY_MS = 1500;
-  function reveal(root2, { result }, before) {
-    const main = el(root2, ".result"), number = el(root2, "#total"), live = el(root2, "#live");
-    const marks = [...root2.querySelectorAll(".strip i")];
-    const scores = before.map((r) => r.score);
-    const average = scores.length ? mean(scores.slice(-30)) : Infinity, best = scores.length ? Math.max(...scores) : Infinity;
-    let frame = 0, began = 0, second = 0, count2 = 0;
-    const finish2 = () => {
-      cancelAnimationFrame(frame);
-      main.removeEventListener("pointerdown", finish2);
-      window.removeEventListener("keydown", finish2);
-      marks.forEach((m, i) => {
-        m.className = markClass(result.perSecond[i]);
-      });
-      number.textContent = String(result.score);
-      main.classList.remove("revealing");
-      focusMain(root2);
-    };
-    if (calmMotion() || !result.score) {
-      finish2();
-      return () => {
-      };
-    }
-    marks.forEach((m) => {
-      m.className = "";
-    });
-    number.textContent = "0";
-    main.classList.add("revealing");
-    const step = (now) => {
-      began ||= now;
-      const reached = Math.min(marks.length, Math.floor((now - began) / REPLAY_MS * marks.length));
-      for (; second < reached; second++) {
-        count2 += result.perSecond[second];
-        marks[second].className = markClass(result.perSecond[second]);
-      }
-      number.textContent = String(count2);
-      const text = count2 > best ? "Past best" : count2 > average ? "Past average" : "";
-      if (live.textContent !== text) live.textContent = text;
-      if (reached < marks.length) frame = requestAnimationFrame(step);
-      else finish2();
-    };
-    frame = requestAnimationFrame(step);
-    main.addEventListener("pointerdown", finish2);
-    window.addEventListener("keydown", finish2);
-    return finish2;
-  }
-  function resultScreen(root2, { saved, result }, before, go) {
-    const daily = saved.kind === "daily";
-    const ops = secondsByOperation(result.answered), longest = Math.max(...ops.map((o) => o.seconds), 0.1);
-    const slow = result.answered.length >= 6 ? slowest(result.answered) : [];
-    const history2 = [...before, saved];
-    const usual = before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null;
-    const bestRun = Math.max(result.longestRun, ...before.map((r) => r.longestRun ?? 0));
-    root2.innerHTML = `
-  <main class="result">
-    <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : "Practice"}</span></header>
-    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved, before)}</p><b id="live" aria-hidden="true"></b></div></div>
-    ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
-    <div class="later">
-      ${!daily && history2.length > 1 ? `<section><h2>Practice rounds</h2>${historyChart(history2, { show: 30, height: 150, byDate: false })}</section>` : ""}
-      <div class="actions">${daily ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>' : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
-      ${daily ? `${tabs("panel", ["Everyone", "Country", "Friends", "You", "Pace"], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
-      <section class="panel" id="country-tab" hidden></section>
-      <section class="panel" id="friends" hidden></section>
-      <section class="panel" hidden><h2>Daily rounds</h2>${history2.length > 1 ? historyChart(history2, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages(history2), ["Best", Math.max(...history2.map((r) => r.score))]])}<button class="link" id="progress">Progress</button></section>
-      <div class="panel" hidden>` : ""}
-      ${sections(result.sections, before)}
-      ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
-      ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
-      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${questionText(q)} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}${daily ? "</div>" : ""}
-    </div>
-  </main>`;
-    onShare(root2.querySelector("#share"), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
-    const everyone2 = root2.querySelector("#everyone");
-    const counted = daily ? count(saved) : Promise.resolve(), friends = root2.querySelector("#friends");
-    if (friends) {
-      friendsPanel(friends, counted);
-      countryPanel(el(root2, "#country-tab"), saved, usual, counted);
-    }
-    if (everyone2) void counted.then(() => {
-      everyone2.innerHTML = everyoneHtml(saved, usual);
-      el(root2, ".verdict p").innerHTML = comparison(saved, before);
-    });
-    const buttons = [...root2.querySelectorAll("#panel [data-tab]")], panels = [...root2.querySelectorAll(".panel")];
-    buttons.forEach((b, i) => b.addEventListener("click", () => {
-      panels.forEach((p, k) => {
-        p.hidden = k !== i;
-      });
-      buttons.forEach((o, k) => o.setAttribute("aria-pressed", String(k === i)));
-    }));
-    el(root2, "#again").addEventListener("click", go.practise);
-    root2.querySelector("#progress")?.addEventListener("click", go.progress);
-    el(root2, "#home").addEventListener("click", go.home);
-    scrollTo(0, 0);
-    return reveal(root2, { saved, result }, before);
-  }
-
-  // src/app/daytabs.ts
-  var averages = (all) => {
-    const last = (n) => mean(all.slice(-n).map((r) => r.score)).toFixed(1);
-    return all.length < 7 ? [["Average so far", last(7)]] : [["7-game average", last(7)], ...all.length < 30 ? [] : [["30-game average", last(30)]]];
-  };
-  function dayTabs(today, all) {
-    const before = all.filter((r) => r.day < today.day);
-    return `<section class="recent">${tabs("panel", ["Everyone", "Country", "Friends", "You", "Pace"], 0)}
-    <div class="panel" id="everyone">${everyone(today, all)}</div>
-    <div class="panel" id="country-tab" hidden></div>
-    <div class="panel" id="friends" hidden></div>
-    <div class="panel" hidden><h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages(all).slice(-1), ["Best", Math.max(...all.map((r) => r.score))], ["Played", all.length]])}</div>
-    <div class="panel" hidden>${sections(today.sections, before)}${facts([["Longest run", today.longestRun ?? "–"], ["Wrong", today.misses], ["Days running", dayStreak(all.map((r) => r.day), today.day)]])}</div>
-  </section>`;
-  }
-  var everyone = (today, all) => {
-    const before = all.filter((r) => r.day < today.day);
-    return everyoneHtml(today, before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null, "Everyone today");
-  };
-  function wireDayTabs(root2, today, all, counted) {
-    const buttons = [...root2.querySelectorAll(".recent [data-tab]")], panels = [...root2.querySelectorAll(".recent .panel")], first = el(root2, "#everyone");
-    buttons.forEach((b, i) => b.addEventListener("click", () => {
-      panels.forEach((p, k) => {
-        p.hidden = k !== i;
-      });
-      buttons.forEach((o, k) => o.setAttribute("aria-pressed", String(k === i)));
-    }));
-    const before = all.filter((r) => r.day < today.day);
-    countryPanel(el(root2, "#country-tab"), today, before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null, counted);
-    friendsPanel(el(root2, "#friends"), counted);
-    return () => {
-      first.innerHTML = everyone(today, all);
-    };
-  }
-
-  // src/app/home.ts
-  var setting = (id, name, on, whenOn, whenOff) => `<label class="switch"><span><b>${name}</b><small class="on">${whenOn}</small><small class="off">${whenOff}</small></span><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span class="state" aria-hidden="true"><i class="on">On</i><i class="off">Off</i></span></label>`;
-  function homeScreen(root2, today, go) {
-    const now = Date.now(), daily = store.history("daily"), scores = daily.map((r) => r.score);
-    const streak = dayStreak(daily.map((r) => r.day), utcDay(now));
-    const isNew = !scores.length;
-    root2.innerHTML = `
-  <main class="home">
-    <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
-    <p class="round">${WEEKDAYS[weekdayOf(utcDay(now))]}. Round ${roundNumber(now)}</p>
-    <h1>${today ? today.score : "120"}</h1>
-    <p class="lead">${today ? "today" : "seconds, as many sums as you can"}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ""}
-    ${stripHtml(new Array(120).fill(0), "One mark for each of the 120 seconds")}
-    ${today ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>' : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
-    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? "Free. No sign-up" : "1 go a day. Harder each day to Sunday"}</p>
-    ${today ? dayTabs(today, daily) : isNew ? "" : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ""}${facts([[scores.length < 30 ? "Average so far" : "30-game average", mean(scores.slice(-30)).toFixed(1)], ["Best", Math.max(...scores)], ["Played", scores.length]])}<button class="link" id="progress">Progress</button></section>`}
-    <p class="note foot">History on this device. ${clubsNow().length ? "Friends see your name and scores" : "Score sent anonymously"}</p>
-    <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
-      <h2 id="sheet-title">Settings</h2>
-      ${setting("clear", "Clear wrong answers", store.autoClear(), "Flash red, vanish", "Stay red until deleted")}
-      ${setting("race", "Race your average", store.race(), "Track shown", "Track hidden")}
-      <button class="second" value="done">Done</button>
-    </form></dialog>
-  </main>`;
-    const sheet = el(root2, "#sheet");
-    const on = (id, run) => root2.querySelector(id)?.addEventListener("click", run);
-    on("#go", () => today ? go.progress() : go.start("daily"));
-    if (today) {
-      onShare(root2.querySelector("#share"), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink(), [betterThan(today)].filter(Boolean)));
-      const better = el(root2, "#better"), counted = count(today), redraw = wireDayTabs(root2, today, daily, counted);
-      void counted.then(() => {
-        better.textContent = betterThan(today);
-        redraw();
-      });
-    }
-    on("#practice", () => go.start("practice"));
-    on("#progress", go.progress);
-    on("#settings", () => sheet.showModal());
-    sheet.addEventListener("click", (e) => {
-      if (e.target === sheet) sheet.close();
-    });
-    el(root2, "#clear").addEventListener("change", (e) => store.setAutoClear(e.target.checked));
-    el(root2, "#race").addEventListener("change", (e) => store.setRace(e.target.checked));
-    scrollTo(0, 0);
-    focusMain(root2);
-  }
-  function raceIntro(root2, rounds, start2) {
-    root2.innerHTML = `
-  <main class="intro">
-    <h1>Race yourself</h1>
-    <div class="race demo"><div class="track"><i id="usual" style="left:46%"></i><i id="me" style="left:60%"></i></div><span id="gap" class="up">3 ahead</span></div>
-    <ul><li><i class="dot me"></i>You</li><li><i class="dot usual"></i>Your average${rounds < 7 ? ` so far` : ""}</li><li><i class="dot end"></i>Your best</li></ul>
-    <button class="main" id="ready">Start</button>
-    <p class="note">Turn off in settings</p>
-  </main>`;
-    el(root2, "#ready").addEventListener("click", start2);
-    focusMain(root2);
-  }
-
   // src/app/clock.ts
   function createClock(startedAt) {
     const origin = performance.now() - (Date.now() - startedAt);
@@ -1177,7 +914,9 @@ ${pageLink()}#join-${c.code}`);
     };
     store.setActive(null);
     store.add(saved);
-    return { saved, result };
+    const log = { kind: round.kind, day: round.day, seed: round.seed, entries: round.entries, questions: questionsVersion(round) };
+    if (round.kind === "daily") store.setLog(log);
+    return { saved, result, log };
   }
   var RUN_SHOWN_FROM = 5;
   var rivals = (kind) => store.history(kind).slice(-30);
@@ -1364,6 +1103,301 @@ ${pageLink()}#join-${c.code}`);
     };
   }
 
+  // src/app/answers.ts
+  function answersScreen(root2, log, back) {
+    const questions = questionsFor(log), rows = [];
+    let index = 0, since = 0, tries = [];
+    const row = (right, seconds, missed = false) => {
+      const q = questions[index];
+      rows.push(`<li class="${missed || tries.length ? "missed" : ""}"><span>${index + 1}</span><span>${questionText(q)} = <b>${q.answer}</b></span><span>${tries.map((t) => `<s>${t}</s>`).join(" ")}${right}</span><small>${seconds}</small></li>`);
+    };
+    for (const { at, value } of log.entries) {
+      if (value !== questions[index]?.answer) {
+        tries.push(value);
+        continue;
+      }
+      row("", `${((at - since) / 1e3).toFixed(1)} s`);
+      index++;
+      since = at;
+      tries = [];
+    }
+    if (questions[index]) row("", "Time", true);
+    root2.innerHTML = `<main class="answers"><header><strong>All answers</strong><button class="link" id="back">Done</button></header>
+    <p class="note left">${index} right. Wrong tries crossed out</p><ol class="answer-list">${rows.join("")}</ol><button class="second" id="back2">Done</button></main>`;
+    el(root2, "#back").addEventListener("click", back);
+    el(root2, "#back2").addEventListener("click", back);
+    scrollTo(0, 0);
+  }
+
+  // src/engine/share.ts
+  var SQUARE = { ahead: "🟩", level: "🟨", behind: "⬜" };
+  function shareText(round, before, link, extra = []) {
+    const gaps = paceGaps(round.sections, before.map((r) => r.sections));
+    return [
+      `The 120 #${roundNumber(Date.parse(round.day))}`,
+      `${round.score} correct in 120 seconds`,
+      gaps.map((g) => SQUARE[paceOf(g)]).join(""),
+      ...extra,
+      "",
+      `Beat me: ${link}`
+    ].join("\n");
+  }
+
+  // src/app/country.ts
+  var GAME2 = "120";
+  var CODES = "AD AE AF AG AI AL AM AO AR AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FO FR GA GB GD GE GH GI GL GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ");
+  var names = (() => {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "region" });
+    } catch {
+      return null;
+    }
+  })();
+  var nameOf = (code) => names?.of(code) ?? code;
+  function countryPanel(box, round, average, ready) {
+    const pick = () => {
+      const list = CODES.map((c) => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1]));
+      box.innerHTML = `<h2>Your country</h2><label class="field">Country<select id="country"><option value="">Choose</option>${list.map(([c, n]) => `<option value="${c}"${c === store.country() ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
+      const select = el(box, "select");
+      select.addEventListener("change", () => {
+        if (select.value) {
+          store.setCountry(select.value);
+          void show2();
+        }
+      });
+    };
+    const show2 = async () => {
+      const code = store.country(), name = nameOf(code);
+      box.innerHTML = `<h2>${name}</h2><p class="soon">One moment</p>`;
+      await ready;
+      const pairs = await ask("country_today", { p_game: GAME2, p_player: store.player(), p_country: code, p_day: round.day });
+      if (!box.isConnected || code !== store.country()) return;
+      const counts = new Map(isPairs(pairs) ? pairs : []), s = standing(counts, round.score);
+      box.innerHTML = `<h2>${s && s.betterThan > 0 ? `Better than ${s.betterThan}% in ${name}` : name}</h2>${s ? distributionChart(counts, round.score, average, s.median) + playersToday(s.players) : `<p class="soon">${pairs ? "No scores yet" : "No connection"}</p>`}<button class="link" id="change">Change country</button>`;
+      el(box, "#change").addEventListener("click", pick);
+    };
+    if (store.country()) void show2();
+    else pick();
+  }
+
+  // src/app/results.ts
+  var NAMES = { "+": "Addition", "-": "Subtraction", "×": "Multiplication", "÷": "Division" };
+  function comparison(saved, before) {
+    const { score } = saved;
+    if (!score) return '<b class="below">None right</b><small>Counts as 0</small>';
+    const scores = before.map((r) => r.score), best = Math.max(...scores);
+    const second = !before.length ? "First score" : score > best ? `<em>New best, +${score - best}</em>` : score === best ? "Equals best" : `Best ${best}`;
+    if (saved.kind === "daily") {
+      const today = againstToday(saved);
+      return `<b class="${today.includes("below") ? "below" : ""}">${today || "First in today"}</b><small>${second}</small>`;
+    }
+    if (!before.length) return "<b>First score</b><small>Now beat it</small>";
+    const gap = Math.round(score - mean(scores.slice(-30))), average = before.length < 30 ? "average so far" : "30-game average";
+    return `<b class="${gap < 0 ? "below" : ""}">${gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? "above" : "below"} ${average}`}</b><small>${second}</small>`;
+  }
+  var AXIS2 = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? "" : ' class="minute"'} style="left:${i / 6 * 100}%"></i>`).join("")}<span>0</span><span>1 min</span><span>2 min</span></div>`;
+  function sections(now, before) {
+    const gaps = paceGaps(now, before.map((r) => r.sections));
+    const cells = now.map((n, i) => {
+      const gap = gaps[i];
+      const look = paceOf(gap);
+      return `<li class="${look}"><b>${n}<em>${signed(gap)}</em></b></li>`;
+    }).join("");
+    return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS2}<p class="note">+/− vs your ${before.length ? "average" : "pace this round"}</p></section>`;
+  }
+  var REPLAY_MS = 1500;
+  function reveal(root2, { result }, before) {
+    const main = el(root2, ".result"), number = el(root2, "#total"), live = el(root2, "#live");
+    const marks = [...root2.querySelectorAll(".strip i")];
+    const scores = before.map((r) => r.score);
+    const average = scores.length ? mean(scores.slice(-30)) : Infinity, best = scores.length ? Math.max(...scores) : Infinity;
+    let frame = 0, began = 0, second = 0, count2 = 0;
+    const finish2 = () => {
+      cancelAnimationFrame(frame);
+      main.removeEventListener("pointerdown", finish2);
+      window.removeEventListener("keydown", finish2);
+      marks.forEach((m, i) => {
+        m.className = markClass(result.perSecond[i]);
+      });
+      number.textContent = String(result.score);
+      main.classList.remove("revealing");
+      focusMain(root2);
+    };
+    if (calmMotion() || !result.score) {
+      finish2();
+      return () => {
+      };
+    }
+    marks.forEach((m) => {
+      m.className = "";
+    });
+    number.textContent = "0";
+    main.classList.add("revealing");
+    const step = (now) => {
+      began ||= now;
+      const reached = Math.min(marks.length, Math.floor((now - began) / REPLAY_MS * marks.length));
+      for (; second < reached; second++) {
+        count2 += result.perSecond[second];
+        marks[second].className = markClass(result.perSecond[second]);
+      }
+      number.textContent = String(count2);
+      const text = count2 > best ? "Past best" : count2 > average ? "Past average" : "";
+      if (live.textContent !== text) live.textContent = text;
+      if (reached < marks.length) frame = requestAnimationFrame(step);
+      else finish2();
+    };
+    frame = requestAnimationFrame(step);
+    main.addEventListener("pointerdown", finish2);
+    window.addEventListener("keydown", finish2);
+    return finish2;
+  }
+  function resultScreen(root2, { saved, result }, before, go) {
+    const daily = saved.kind === "daily";
+    const ops = secondsByOperation(result.answered), longest = Math.max(...ops.map((o) => o.seconds), 0.1);
+    const slow = result.answered.length >= 6 ? slowest(result.answered) : [];
+    const history2 = [...before, saved];
+    const usual = before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null;
+    const bestRun = Math.max(result.longestRun, ...before.map((r) => r.longestRun ?? 0));
+    root2.innerHTML = `
+  <main class="result">
+    <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : "Practice"}</span></header>
+    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved, before)}</p><b id="live" aria-hidden="true"></b></div></div>
+    ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
+    <div class="later">
+      ${!daily && history2.length > 1 ? `<section><h2>Practice rounds</h2>${historyChart(history2, { show: 30, height: 150, byDate: false })}</section>` : ""}
+      <div class="actions">${daily ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>' : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>'}</div>
+      ${daily ? `${tabs("panel", ["Everyone", "Country", "Friends", "You", "Pace"], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
+      <section class="panel" id="country-tab" hidden></section>
+      <section class="panel" id="friends" hidden></section>
+      <section class="panel" hidden><h2>Daily rounds</h2>${history2.length > 1 ? historyChart(history2, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages(history2), ["Best", Math.max(...history2.map((r) => r.score))]])}<button class="link" id="progress">Progress</button></section>
+      <div class="panel" hidden>` : ""}
+      ${sections(result.sections, before)}
+      ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
+      ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
+      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${questionText(q)} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}${daily ? "</div>" : ""}
+    </div>
+  </main>`;
+    onShare(root2.querySelector("#share"), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
+    const everyone2 = root2.querySelector("#everyone");
+    const counted = daily ? count(saved) : Promise.resolve(), friends = root2.querySelector("#friends");
+    if (friends) {
+      friendsPanel(friends, counted);
+      countryPanel(el(root2, "#country-tab"), saved, usual, counted);
+    }
+    if (everyone2) void counted.then(() => {
+      everyone2.innerHTML = everyoneHtml(saved, usual);
+      el(root2, ".verdict p").innerHTML = comparison(saved, before);
+    });
+    const buttons = [...root2.querySelectorAll("#panel [data-tab]")], panels = [...root2.querySelectorAll(".panel")];
+    buttons.forEach((b, i) => b.addEventListener("click", () => {
+      panels.forEach((p, k) => {
+        p.hidden = k !== i;
+      });
+      buttons.forEach((o, k) => o.setAttribute("aria-pressed", String(k === i)));
+    }));
+    el(root2, "#again").addEventListener("click", go.practise);
+    root2.querySelector("#progress")?.addEventListener("click", go.progress);
+    el(root2, "#answers").addEventListener("click", go.answers);
+    el(root2, "#home").addEventListener("click", go.home);
+    scrollTo(0, 0);
+    return reveal(root2, { result }, before);
+  }
+
+  // src/app/daytabs.ts
+  var averages = (all) => {
+    const last = (n) => mean(all.slice(-n).map((r) => r.score)).toFixed(1);
+    return all.length < 7 ? [["Average so far", last(7)]] : [["7-game average", last(7)], ...all.length < 30 ? [] : [["30-game average", last(30)]]];
+  };
+  function dayTabs(today, all) {
+    const before = all.filter((r) => r.day < today.day);
+    return `<section class="recent">${tabs("panel", ["Everyone", "Country", "Friends", "You", "Pace"], 0)}
+    <div class="panel" id="everyone">${everyone(today, all)}</div>
+    <div class="panel" id="country-tab" hidden></div>
+    <div class="panel" id="friends" hidden></div>
+    <div class="panel" hidden><h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages(all).slice(-1), ["Best", Math.max(...all.map((r) => r.score))], ["Played", all.length]])}</div>
+    <div class="panel" hidden>${sections(today.sections, before)}${facts([["Longest run", today.longestRun ?? "–"], ["Wrong", today.misses], ["Days running", dayStreak(all.map((r) => r.day), today.day)]])}</div>
+  </section>`;
+  }
+  var everyone = (today, all) => {
+    const before = all.filter((r) => r.day < today.day);
+    return everyoneHtml(today, before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null, "Everyone today");
+  };
+  function wireDayTabs(root2, today, all, counted) {
+    const buttons = [...root2.querySelectorAll(".recent [data-tab]")], panels = [...root2.querySelectorAll(".recent .panel")], first = el(root2, "#everyone");
+    buttons.forEach((b, i) => b.addEventListener("click", () => {
+      panels.forEach((p, k) => {
+        p.hidden = k !== i;
+      });
+      buttons.forEach((o, k) => o.setAttribute("aria-pressed", String(k === i)));
+    }));
+    const before = all.filter((r) => r.day < today.day);
+    countryPanel(el(root2, "#country-tab"), today, before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null, counted);
+    friendsPanel(el(root2, "#friends"), counted);
+    return () => {
+      first.innerHTML = everyone(today, all);
+    };
+  }
+
+  // src/app/home.ts
+  var setting = (id, name, on, whenOn, whenOff) => `<label class="switch"><span><b>${name}</b><small class="on">${whenOn}</small><small class="off">${whenOff}</small></span><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span class="state" aria-hidden="true"><i class="on">On</i><i class="off">Off</i></span></label>`;
+  function homeScreen(root2, today, go) {
+    const now = Date.now(), daily = store.history("daily"), scores = daily.map((r) => r.score);
+    const streak = dayStreak(daily.map((r) => r.day), utcDay(now));
+    const isNew = !scores.length, kept = store.log(), log = today && kept?.day === today.day && questionsVersion(kept) === QUESTIONS_VERSION ? kept : null;
+    root2.innerHTML = `
+  <main class="home">
+    <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
+    <p class="round">${WEEKDAYS[weekdayOf(utcDay(now))]}. Round ${roundNumber(now)}</p>
+    <h1>${today ? today.score : "120"}</h1>
+    <p class="lead">${today ? "today" : "seconds, as many sums as you can"}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ""}
+    ${stripHtml(new Array(120).fill(0), "One mark for each of the 120 seconds")}
+    ${today ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button>' + (log ? '<button class="second" id="answers">Answers</button>' : "") + "</div>" : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
+    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? "Free. No sign-up" : "1 go a day. Harder each day to Sunday"}</p>
+    ${today ? dayTabs(today, daily) : isNew ? "" : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ""}${facts([[scores.length < 30 ? "Average so far" : "30-game average", mean(scores.slice(-30)).toFixed(1)], ["Best", Math.max(...scores)], ["Played", scores.length]])}<button class="link" id="progress">Progress</button></section>`}
+    <p class="note foot">History on this device. ${clubsNow().length ? "Friends see your name and scores" : "Score sent anonymously"}</p>
+    <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
+      <h2 id="sheet-title">Settings</h2>
+      ${setting("clear", "Clear wrong answers", store.autoClear(), "Flash red, vanish", "Stay red until deleted")}
+      ${setting("race", "Race your average", store.race(), "Track shown", "Track hidden")}
+      <button class="second" value="done">Done</button>
+    </form></dialog>
+  </main>`;
+    const sheet = el(root2, "#sheet");
+    const on = (id, run) => root2.querySelector(id)?.addEventListener("click", run);
+    on("#go", () => today ? go.progress() : go.start("daily"));
+    if (today) {
+      onShare(root2.querySelector("#share"), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink(), [betterThan(today)].filter(Boolean)));
+      const better = el(root2, "#better"), counted = count(today), redraw = wireDayTabs(root2, today, daily, counted);
+      void counted.then(() => {
+        better.textContent = betterThan(today);
+        redraw();
+      });
+    }
+    if (log) on("#answers", () => go.answers(log));
+    on("#practice", () => go.start("practice"));
+    on("#progress", go.progress);
+    on("#settings", () => sheet.showModal());
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) sheet.close();
+    });
+    el(root2, "#clear").addEventListener("change", (e) => store.setAutoClear(e.target.checked));
+    el(root2, "#race").addEventListener("change", (e) => store.setRace(e.target.checked));
+    scrollTo(0, 0);
+    focusMain(root2);
+  }
+  function raceIntro(root2, rounds, start2) {
+    root2.innerHTML = `
+  <main class="intro">
+    <h1>Race yourself</h1>
+    <div class="race demo"><div class="track"><i id="usual" style="left:46%"></i><i id="me" style="left:60%"></i></div><span id="gap" class="up">3 ahead</span></div>
+    <ul><li><i class="dot me"></i>You</li><li><i class="dot usual"></i>Your average${rounds < 7 ? ` so far` : ""}</li><li><i class="dot end"></i>Your best</li></ul>
+    <button class="main" id="ready">Start</button>
+    <p class="note">Turn off in settings</p>
+  </main>`;
+    el(root2, "#ready").addEventListener("click", start2);
+    focusMain(root2);
+  }
+
   // src/app/progress.ts
   var PERIODS2 = [["30 games", 30], ["90 games", 90], ["All games", Infinity]];
   var KINDS = ["daily", "practice"];
@@ -1416,7 +1450,7 @@ ${pageLink()}#join-${c.code}`);
       return joinScreen(root, code, home);
     }
     const day = utcDay(Date.now());
-    homeScreen(root, todays(), { start, progress: () => progress() });
+    homeScreen(root, todays(), { start, progress: () => progress(), answers: (log) => answers(log, home) });
     const check = window.setInterval(() => {
       if (utcDay(Date.now()) !== day) home();
     }, 5e3);
@@ -1426,6 +1460,7 @@ ${pageLink()}#join-${c.code}`);
     progressScreen(root, home, kind);
     scrollTo(0, 0);
   });
+  var answers = (log, back) => show(() => answersScreen(root, log, back));
   function start(kind) {
     if (resume()) return;
     if (kind === "daily" && todays()) return home();
@@ -1453,7 +1488,7 @@ ${pageLink()}#join-${c.code}`);
     show(() => playScreen(root, round, resuming, (f) => results(f, before), home));
   }
   function results(finished, before = store.history(finished.saved.kind).filter((r) => r.finishedAt !== finished.saved.finishedAt)) {
-    show(() => resultScreen(root, finished, before, { practise: () => start("practice"), progress: () => progress(), home }));
+    show(() => resultScreen(root, finished, before, { practise: () => start("practice"), progress: () => progress(), home, answers: () => answers(finished.log, home) }));
   }
   addEventListener("pointerdown", (e) => {
     if (e.pointerType === "touch") document.documentElement.classList.add("touch");

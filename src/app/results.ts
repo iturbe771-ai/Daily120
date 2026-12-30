@@ -47,7 +47,7 @@ export function sections(now: readonly number[], before: readonly SavedRound[]):
 const REPLAY_MS = 1_500;
 
 /** Replays the round in a second and a half: the strip refills and the score climbs as it really did. */
-function reveal(root: HTMLElement, { result }: Finished, before: readonly SavedRound[]): () => void {
+function reveal(root: HTMLElement, { result }: Pick<Finished, 'result'>, before: readonly SavedRound[]): () => void {
   const main = el(root, '.result'), number = el(root, '#total'), live = el(root, '#live');
   const marks = [...root.querySelectorAll<HTMLElement>('.strip i')];
   const scores = before.map((r) => r.score);
@@ -86,7 +86,7 @@ function reveal(root: HTMLElement, { result }: Finished, before: readonly SavedR
   return finish;
 }
 
-export interface ResultActions { practise(): void; progress(): void; home(): void }
+export interface ResultActions { practise(): void; progress(): void; home(): void; answers(): void }
 
 export function resultScreen(root: HTMLElement, { saved, result }: Finished, before: readonly SavedRound[], go: ResultActions): () => void {
   const daily = saved.kind === 'daily';
@@ -103,8 +103,8 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
     <div class="later">
       ${!daily && history.length > 1 ? `<section><h2>Practice rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: false })}</section>` : ''}
       <div class="actions">${daily
-        ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>'
-        : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
+        ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>'
+        : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>'}</div>
       ${daily ? `${tabs('panel', ['Everyone', 'Country', 'Friends', 'You', 'Pace'], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
       <section class="panel" id="country-tab" hidden></section>
       <section class="panel" id="friends" hidden></section>
@@ -130,7 +130,8 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
   }));
   el(root, '#again').addEventListener('click', go.practise);
   root.querySelector('#progress')?.addEventListener('click', go.progress);
+  el(root, '#answers').addEventListener('click', go.answers);
   el(root, '#home').addEventListener('click', go.home);
   scrollTo(0, 0);
-  return reveal(root, { saved, result }, before);
+  return reveal(root, { result }, before);
 }

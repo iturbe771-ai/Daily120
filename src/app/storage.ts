@@ -15,6 +15,9 @@ export interface ActiveRound {
   autoClear: boolean; keys: number; taps: number; rules: number; questions?: number;
 }
 
+/** What was typed in one round, enough to list every answer. Only the latest daily round is kept. */
+export type RoundLog = Pick<ActiveRound, 'kind' | 'day' | 'seed' | 'entries' | 'questions'>;
+
 const memory = new Map<string, string>();
 function read<T>(key: string, fallback: T): T {
   let raw: string | null | undefined;
@@ -58,6 +61,8 @@ export const store = {
   /** Chosen by the player, as two letters. */
   country: () => read('d120.country', ''),
   setCountry: (code: string) => write('d120.country', code),
+  log: () => read<RoundLog | null>('d120.log', null),
+  setLog: (log: RoundLog) => write('d120.log', log),
   testCounter: () => read('d120.testCounter', false),
   autoClear: () => read('d120.autoClear', true),
   setAutoClear: (on: boolean) => write('d120.autoClear', on),

@@ -2,11 +2,12 @@ import { dailySeed, utcDay } from '../engine/day.ts';
 import { ROUND_MS } from '../engine/game.ts';
 import { QUESTIONS_VERSION, RULES_VERSION } from '../engine/questions.ts';
 import { invited, joinScreen } from './friends.ts';
+import { answersScreen } from './answers.ts';
 import { homeScreen, raceIntro } from './home.ts';
 import { finish, playScreen, rivals, type Finished } from './play.ts';
 import { progressScreen } from './progress.ts';
 import { resultScreen } from './results.ts';
-import { questionsVersion, randomId, store, type ActiveRound, type Kind } from './storage.ts';
+import { questionsVersion, randomId, store, type ActiveRound, type Kind, type RoundLog } from './storage.ts';
 
 const root = document.getElementById('app')!;
 let leave = (): void => {};
@@ -22,13 +23,14 @@ let invite = invited(); // kept until any running round is finished
 const home = (): void => show(() => {
   if (invite) { const code = invite; invite = ''; return joinScreen(root, code, home); }
   const day = utcDay(Date.now());
-  homeScreen(root, todays(), { start, progress: () => progress() });
+  homeScreen(root, todays(), { start, progress: () => progress(), answers: (log) => answers(log, home) });
   // A tab left open overnight moves on to the new round by itself.
   const check = window.setInterval(() => { if (utcDay(Date.now()) !== day) home(); }, 5_000);
   return () => clearInterval(check);
 });
 const progress = (kind = 0): void => show(() => { progressScreen(root, home, kind); scrollTo(0, 0); });
 
+const answers = (log: RoundLog, back: () => void): void => show(() => answersScreen(root, log, back));
 function start(kind: Kind): void {
   if (resume()) return; // a round is already running, perhaps in another tab
   if (kind === 'daily' && todays()) return home();
@@ -49,7 +51,7 @@ function play(round: ActiveRound, resuming: boolean): void {
   show(() => playScreen(root, round, resuming, (f) => results(f, before), home));
 }
 function results(finished: Finished, before = store.history(finished.saved.kind).filter((r) => r.finishedAt !== finished.saved.finishedAt)): void {
-  show(() => resultScreen(root, finished, before, { practise: () => start('practice'), progress: () => progress(), home }));
+  show(() => resultScreen(root, finished, before, { practise: () => start('practice'), progress: () => progress(), home, answers: () => answers(finished.log, home) }));
 }
 
 // A touch on a laptop with a touch screen brings up the number pad there too.
