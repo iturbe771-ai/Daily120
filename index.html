@@ -686,6 +686,9 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
       return null;
     }
   }
+  var note = (kind) => {
+    void ask("note_event", { p_game: "120", p_player: store.player(), p_kind: kind });
+  };
   async function count(round) {
     const pairs = await ask("submit_score", { p_day: round.day, p_player: store.player(), p_score: round.score });
     if (isPairs(pairs)) store.setTotals({ day: round.day, pairs });
@@ -737,6 +740,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   var pageLink = () => location.origin + location.pathname;
   var onShare = (button, text) => button?.addEventListener("click", () => {
     void send(button, text());
+    note("share");
   });
 
   // src/app/ui.ts
@@ -816,6 +820,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
         const c = clubs[+b.dataset.invite];
         void send(b, `Join ${c.name} on ${TITLE}
 ${pageLink()}#join-${c.code}`);
+        note("invite");
       }));
       box.querySelectorAll("[data-leave]").forEach((b) => b.addEventListener("click", async () => {
         if (b.textContent === "Leave") {
@@ -1044,6 +1049,7 @@ ${pageLink()}#join-${c.code}`);
         game = createGame(questions, round.autoClear);
       }
       store.setActive(round);
+      if (round.kind === "daily") note("start");
       return true;
     }
     function begin() {

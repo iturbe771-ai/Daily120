@@ -38,6 +38,9 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 1 beaten player. The chart shows from the first player |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
 
+## What the owner can see
+A private dashboard counts players, returns, groups, and who started, shared or invited, each at most once per player per day. Players are random numbers. No names, addresses or devices.
+
 ## Brand
 Name: The 120. Description: 120 seconds, as many sums as you can. The name alone sits on the home and results screens, never during play. The icon is 120 in mint on navy.
 
