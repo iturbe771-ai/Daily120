@@ -1,7 +1,9 @@
 import { dayNumber } from '../engine/day.ts';
 import { SECTIONS } from '../engine/result.ts';
-import { paceOf, PLAYERS_FOR_CURVE, standing } from '../engine/stats.ts';
+import { shareText } from '../engine/share.ts';
+import { PLAYERS_FOR_CURVE, standing } from '../engine/stats.ts';
 import { distributionChart, historyChart } from './chart.ts';
+import { onShare, pageLink } from './share.ts';
 import { el, stripHtml } from './dom.ts';
 import { plural, tabs } from './ui.ts';
 
@@ -18,9 +20,7 @@ const COUNTRY = new Map([[24, 3], [31, 6], [38, 7], [44, 6], [49, 5], [YOU, 2], 
 const LEAGUE = [['Priya', 58, '51.2'], ['You', YOU, '48.4'], ['Tom', 49, '50.4'], ['Ana', 46, '44.0']] as const;
 const PER_SECOND: readonly number[] = Array.from({ length: 120 }, (_, i) => ((i * 7 + Math.floor(i / 20) * 3) % 24 < 11 && i < 119 ? 1 : 0));
 const USUAL = 8;
-/** The squares come from the same 20-second blocks as the results screen, never from decoration. */
-const SQUARES = Array.from({ length: SECTIONS }, (_, i) => PER_SECOND.slice(i * 20, i * 20 + 20).reduce((a, b) => a + b, 0))
-  .map((n) => ({ ahead: '🟩', level: '🟨', behind: '⬜' })[paceOf(n - USUAL)]).join('');
+const BLOCKS = Array.from({ length: SECTIONS }, (_, i) => PER_SECOND.slice(i * 20, i * 20 + 20).reduce((a, b) => a + b, 0));
 const ordinal = (n: number): string => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
 export function previewScreen(root: HTMLElement, home: () => void, view = 0): void {
@@ -36,14 +36,7 @@ export function previewScreen(root: HTMLElement, home: () => void, view = 0): vo
       ${tabs('view', ['Everyone', 'Australia'], view)}
       ${enough ? distributionChart(counts, YOU, 48, s.median) : `<p class="few">Chart from ${PLAYERS_FOR_CURVE} players</p>`}
       <p class="note left">${plural(s.players, 'player')}. Final at midnight UTC</p></section>
-    <div class="actions"><button class="main" id="share" aria-expanded="false">Share result</button><pre id="message" hidden>Daily 120 #37
-55 correct in 120 seconds
-↑ 7 above my average
-${SQUARES}
-Better than ${standing(SAMPLE, YOU)!.betterThan}% of players
-New personal best
-
-Beat me: [link]</pre></div>
+    <div class="actions"><button class="main" id="share">Share</button></div>
     <section><h2>The Sunday Club</h2><ol class="league">${LEAGUE.map(([n, score, avg], i) => `<li class="${n === 'You' ? 'you' : ''}"><span>${i + 1}</span><b>${n}</b><span>${score}</span><small>${avg}</small></li>`).join('')}</ol><p class="note left">Today, 30-day average. 4 of 6 played</p></section>
     <section><h2>Daily rounds</h2>${historyChart(HISTORY, { show: 30, height: 170, byDate: true })}</section>
     <p class="note left">Rest as now</p>
@@ -53,5 +46,6 @@ Beat me: [link]</pre></div>
     const tab = (e.target as Element).closest<HTMLElement>('[data-tab]');
     if (tab) { const at = scrollY; previewScreen(root, home, Number(tab.dataset.tab)); scrollTo(0, at); }
   });
-  el(root, '#share').addEventListener('click', () => { const m = el(root, '#message'); m.hidden = !m.hidden; el(root, '#share').setAttribute('aria-expanded', String(!m.hidden)); });
+  // Marked as a sample, so a made-up score can never pass for a real one.
+  onShare(el(root, '#share'), () => shareText({ ...HISTORY.at(-1)!, sections: BLOCKS }, HISTORY.slice(0, -1).map((r) => ({ ...r, sections: BLOCKS.map(() => USUAL) })), pageLink(), [`Better than ${standing(SAMPLE, YOU)!.betterThan}% of players`]).replace('\n', ' (sample, not a real score)\n'));
 }

@@ -42,6 +42,9 @@ The fewest words that carry the meaning. Fragments are fine, full sentences are 
 ## Screens
 Home, settings, race explanation (once), play, results with a 1.5-second replay, progress, and a labelled design preview of the stage 2 results screen.
 
+## Sharing
+Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, points above average (only when above), pace squares (from the 8th round), personal best and link. Practice cannot be shared. Preview shares are marked as samples.
+
 ## Stage 2 screens, agreed but not built
 - Results order: score, distribution, share, leagues, history chart, detailed breakdown.
 - League table: column headings, daily, 7-day and 30-day views, how many have played, "not played" shown differently from 0, own row highlighted, one daily round counting in every league.
@@ -49,4 +52,4 @@ Home, settings, race explanation (once), play, results with a 1.5-second replay,
 - Shared squares come from the six 20-second blocks against the player's usual: green 2 or more ahead, amber within 1, white 2 or more behind. The text stays hidden until Share is pressed.
 
 ## Later
-Stage 2: anonymous players, ranked server scoring, score distribution, leagues, sharing. Stage 3: name, email sign-in, public launch. After real data: named levels.
+Stage 2: anonymous players, ranked server scoring, score distribution, leagues, sharing with rankings and leagues. Stage 3: name, email sign-in, public launch. After real data: named levels.

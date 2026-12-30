@@ -59,7 +59,7 @@ await test('phone: a whole daily round with the number pad', async () => {
   assert.match(await page.textContent('.result header'), /Round 1/);
   assert.deepEqual(await page.locator('.result .facts dd').allTextContents(), ['41', '41', '1'], 'run, best run, wrong');
   await fits(page, 'result'); await page.screenshot({ path: 'test-output/phone-result.png', fullPage: true });
-  assert.equal(await page.textContent('.result .main'), 'Progress', 'practice is not the main action after a daily round');
+  assert.equal(await page.textContent('.result .main'), 'Share', 'sharing is the main action after a daily round');
   await page.tap('#home');
   assert.equal(await page.textContent('.home h1'), '46'); await shot(page, 'phone-home-after');
   await page.reload();
@@ -234,6 +234,24 @@ await test('race: passing your best is marked', async () => {
   await page.tap('#practice'); await page.clock.runFor(2_200);
   for (let i = 0; i < 5; i++) await tap(page, await answer(page));
   assert.equal(await page.textContent('#gap'), 'Best +2'); assert.ok(await page.$('.beaten')); await shot(page, 'race-beaten');
+});
+
+await test('sharing: a phone opens its share screen, a computer copies, and closing it is harmless', async () => {
+  const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
+  const spy = (outcome) => `;window.sent=[];navigator.share=(d)=>{sent.push(d);return ${outcome}};Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{sent.push('copied '+t)}}});`;
+  const want = `Daily 120 #1\n20 correct in 120 seconds\n\nBeat me: ${url}`;
+  let page = await open(phone, { seed: seedWith(today) + spy('Promise.resolve()') });
+  await shot(page, 'home-share'); await fits(page, 'home with share'); await page.tap('#share');
+  assert.deepEqual(await page.evaluate(() => sent), [{ text: want }]);
+  page = await open(phone, { seed: seedWith(today) + spy("Promise.reject(new DOMException('closed','AbortError'))") });
+  await page.tap('#share'); assert.equal((await page.evaluate(() => sent)).length, 1, 'closing the share screen copies nothing');
+  assert.equal(await page.textContent('#share'), 'Share');
+  page = await open({ viewport: { width: 1280, height: 800 } }, { seed: seedWith(today) + spy('Promise.resolve()') });
+  await page.click('#share'); assert.deepEqual(await page.evaluate(() => sent), ['copied ' + want]);
+  assert.equal(await page.textContent('#share'), 'Copied'); await page.clock.runFor(2_000); assert.equal(await page.textContent('#share'), 'Share');
+  page = await open(phone, { seed: spy('Promise.resolve()') });
+  await page.tap('#settings'); await page.tap('#preview'); await page.tap('#share');
+  assert.match((await page.evaluate(() => sent))[0].text, /#37 \(sample, not a real score\)/);
 });
 
 await test('two thumbs: an answer straight after a mistake is accepted and never covered', async () => {

@@ -1,6 +1,8 @@
 import { dayStreak, msToNextRound, roundNumber, utcDay } from '../engine/day.ts';
 import { mean } from '../engine/result.ts';
 import { historyChart } from './chart.ts';
+import { onShare, pageLink } from './share.ts';
+import { shareText } from '../engine/share.ts';
 import { el, stripHtml } from './dom.ts';
 import { store, type Kind, type SavedRound } from './storage.ts';
 import { countdown, facts, focusMain } from './ui.ts';
@@ -21,8 +23,9 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
     <h1>${today ? today.score : '120'}</h1>
     <p class="lead">${today ? 'today' : 'seconds. Max sums'}</p>
     ${stripHtml(new Array(120).fill(0), 'One mark for each of the 120 seconds')}
-    <button class="main" id="go">${today ? 'Progress' : 'Play today'}</button>
-    <button class="second" id="practice">Practice</button>
+    ${today
+      ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>'
+      : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
     <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? 'Free. No sign-up' : '1 go a day'}</p>
     ${isNew ? '' : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ''}${facts([[scores.length < 30 ? 'Average so far' : '30-game average', mean(scores.slice(-30)).toFixed(1)], ['Best', Math.max(...scores)], ['Played', scores.length]])}${today ? '' : '<button class="link" id="progress">Progress</button>'}</section>`}
     <p class="note foot">Saved on this device only</p>
@@ -37,6 +40,7 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
   const sheet = el<HTMLDialogElement>(root, '#sheet');
   const on = (id: string, run: () => void) => root.querySelector(id)?.addEventListener('click', run);
   on('#go', () => (today ? go.progress() : go.start('daily')));
+  if (today) onShare(root.querySelector('#share'), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink()));
   on('#practice', () => go.start('practice'));
   on('#progress', go.progress);
   on('#preview', () => { sheet.close(); go.preview(); });

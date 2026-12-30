@@ -1,14 +1,15 @@
 import { roundNumber } from '../engine/day.ts';
-import { mean, secondsByOperation, SECTIONS, slowest } from '../engine/result.ts';
-import { paceOf } from '../engine/stats.ts';
+import { mean, secondsByOperation, slowest } from '../engine/result.ts';
+import { shareText } from '../engine/share.ts';
+import { GAMES_FOR_PACE, paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
 import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
+import { onShare, pageLink } from './share.ts';
 import type { Finished } from './play.ts';
 import type { SavedRound } from './storage.ts';
 import { facts, focusMain, signed } from './ui.ts';
 
 const NAMES = { '+': 'Addition', '-': 'Subtraction', '×': 'Multiplication', '÷': 'Division' };
-const GAMES_FOR_PACE = 7;
 
 /** Always both comparisons: against the average, and against the best. */
 function comparison(score: number, before: readonly SavedRound[]): string {
@@ -23,11 +24,9 @@ function comparison(score: number, before: readonly SavedRound[]): string {
 }
 
 function sections(now: readonly number[], before: readonly SavedRound[]): string {
-  const recent = before.slice(-30);
-  const usual = recent.length < GAMES_FOR_PACE ? null
-    : Array.from({ length: SECTIONS }, (_, i) => Math.round(mean(recent.map((r) => r.sections[i] ?? 0))));
+  const usual = paceGaps(now, before.map((r) => r.sections));
   const cells = now.map((n, i) => {
-    const gap = usual ? n - usual[i]! : 0;
+    const gap = usual?.[i] ?? 0;
     const look = usual ? paceOf(gap) : '';
     return `<li class="${look}"><b>${n}</b>${usual ? `<small>${signed(gap)}</small>` : ''}</li>`;
   }).join('');
@@ -93,7 +92,9 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
       ${history.length > 1 ? `<section><h2>${daily ? 'Daily' : 'Practice'} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ''}
-      <div class="actions"><button class="main" id="${daily ? 'progress' : 'again'}">${daily ? 'Progress' : 'Again'}</button><div class="pair">${daily ? '<button class="second" id="again">Practice</button>' : ''}<button class="second" id="home">Done</button></div></div>
+      <div class="actions">${daily
+        ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>'
+        : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
       ${sections(result.sections, before)}
       ${facts([['Longest run', result.longestRun], ['Best run ever', bestRun], ['Wrong', saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) =>
@@ -102,6 +103,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
         `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1000).toFixed(1)} s</span></li>`).join('')}</ul></section>` : ''}
     </div>
   </main>`;
+  onShare(root.querySelector('#share'), () => shareText(saved, before, pageLink()));
   el(root, '#again').addEventListener('click', go.practise);
   root.querySelector('#progress')?.addEventListener('click', go.progress);
   el(root, '#home').addEventListener('click', go.home);
