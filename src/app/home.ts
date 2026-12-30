@@ -1,13 +1,14 @@
 import { dayStreak, msToNextRound, roundNumber, utcDay } from '../engine/day.ts';
 import { mean } from '../engine/result.ts';
 import { historyChart } from './chart.ts';
+import { brand } from './brand.ts';
 import { onShare, pageLink } from './share.ts';
 import { shareText } from '../engine/share.ts';
 import { el, stripHtml } from './dom.ts';
 import { store, type Kind, type SavedRound } from './storage.ts';
 import { countdown, facts, focusMain } from './ui.ts';
 
-export interface HomeActions { start(kind: Kind): void; progress(): void; preview(): void }
+export interface HomeActions { start(kind: Kind): void; progress(): void }
 
 const setting = (id: string, name: string, on: boolean, whenOn: string, whenOff: string): string =>
   `<label class="switch"><span><b>${name}</b><small class="on">${whenOn}</small><small class="off">${whenOff}</small></span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span class="state" aria-hidden="true"><i class="on">On</i><i class="off">Off</i></span></label>`;
@@ -18,7 +19,7 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
   const isNew = !scores.length;
   root.innerHTML = `
   <main class="home">
-    <header><strong>Daily 120</strong><span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ''}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
+    <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ''}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
     <p class="round">Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : '120'}</h1>
     <p class="lead">${today ? 'today' : 'seconds. Max sums'}</p>
@@ -33,7 +34,6 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
       <h2 id="sheet-title">Settings</h2>
       ${setting('clear', 'Clear wrong answers', store.autoClear(), 'Flash red, vanish', 'Stay red until deleted')}
       ${setting('race', 'Race your average', store.race(), 'Track shown', 'Track hidden')}
-      <button class="link" type="button" id="preview">Future results preview</button>
       <button class="second" value="done">Done</button>
     </form></dialog>
   </main>`;
@@ -43,7 +43,6 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
   if (today) onShare(root.querySelector('#share'), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink()));
   on('#practice', () => go.start('practice'));
   on('#progress', go.progress);
-  on('#preview', () => { sheet.close(); go.preview(); });
   on('#settings', () => sheet.showModal());
   sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
   el<HTMLInputElement>(root, '#clear').addEventListener('change', (e) => store.setAutoClear((e.target as HTMLInputElement).checked));

@@ -12,7 +12,7 @@ export function shareText(round: Shareable, before: readonly Shareable[], link: 
   const above = scores.length ? Math.round(round.score - mean(scores.slice(-30))) : 0;
   const gaps = paceGaps(round.sections, before.map((r) => r.sections));
   return [
-    `Daily 120 #${roundNumber(Date.parse(round.day))}`,
+    `Numbat #${roundNumber(Date.parse(round.day))}`,
     `${round.score} correct in 120 seconds`,
     ...(above > 0 ? [`↑ ${above} above my average`] : []),
     ...(gaps ? [gaps.map((g) => SQUARE[paceOf(g)]).join('')] : []),

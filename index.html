@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Daily 120 prototype</title>
-<meta name="claude:search" content="Daily 120 is a mental arithmetic speed game. Answer as many addition, subtraction, multiplication and division sums as you can in 120 seconds, with a number pad on phones and the keyboard on computers. Dark navy and mint, with a strip of 120 marks showing when each answer landed.">
+<title>Numbat</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3CclipPath%20id%3D%22c%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22/%3E%3C/clipPath%3E%3Cmask%20id%3D%22f%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%22-4%22%20y%3D%220%22%20width%3D%2272%22%20height%3D%2268%22%3E%3Crect%20x%3D%22-4%22%20width%3D%2272%22%20height%3D%2268%22%20fill%3D%22%23fff%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%224.6%22%3E%3Cpath%20d%3D%22M8.500%2014%20C5%2030%205%2048%208.500%2068%22/%3E%3Cpath%20d%3D%22M21%2016%20C17.500%2032%2017.500%2048%2021%2068%22/%3E%3C/g%3E%3C/mask%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%3E%3Cg%20transform%3D%22translate%2864%200%29%20scale%28-1%201%29%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%230A1430%22/%3E%3Cpath%20d%3D%22M-2%2027%20C6%2019%2015%2019%2022%2024%20C27%2027.500%2031%2026.500%2035%2022.500%20C33%2017%2033%2012%2034.500%208.500%20C35.500%206%2038%206%2039.200%208.500%20L41.500%2014%20L43.500%208%20C44.500%205.800%2047%206%2048%208.500%20C49.500%2012.500%2049.500%2017.500%2048.500%2021.500%0A%20C52%2024%2056%2027%2060%2029.500%20C62.300%2031%2061.500%2034.200%2058.800%2034.400%20C51%2035.200%2046%2035.500%2041.500%2035%20C37%2042%2034%2050%2034%2066%20L-2%2066%20Z%22%20fill%3D%22%234FE8BE%22%20mask%3D%22url%28%23f%29%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:search" content="Numbat is a mental arithmetic speed game. Answer as many addition, subtraction, multiplication and division sums as you can in 120 seconds, with a number pad on phones and the keyboard on computers. Dark navy and mint, with a strip of 120 marks showing when each answer landed.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0A1430">
@@ -99,9 +101,9 @@ small,.small{font-size:14px;color:var(--dim)}
 .score .below{color:var(--ink)}
 .score small{display:block;margin-top:5px;font-size:15px}
 .result .strip{height:44px}
-.sections{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 0 10px}
+.sections{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0 10px}
 .sections li{text-align:center}
-.sections b{display:grid;place-items:center;height:38px;border-radius:8px;background:var(--panel);font-size:17px}
+.sections b{display:grid;place-content:center;justify-items:center;min-height:42px;padding:7px 0;border-radius:8px;background:var(--panel);font-size:17px}
 .sections .ahead b{background:var(--mint);color:#07122B}
 .sections .level b{background:var(--amber);color:#07122B}
 .sections .behind b{background:none;box-shadow:inset 0 0 0 2px #5C74B8}
@@ -181,8 +183,6 @@ figcaption .kmed::before{border-top:3px dotted var(--ink)}
 .score em{font-style:normal;color:var(--mint);font-weight:700}
 .pair{display:flex;gap:10px}.pair .second{flex:1;width:auto}
 .pace .sections{margin-top:12px}
-.banner{background:var(--amber);color:#07122B;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:15px}
-.few{padding:26px 0 18px;font-size:17px}
 .league{margin-top:8px}
 .league li{display:grid;grid-template-columns:26px 1fr 44px 56px;align-items:center;height:46px;margin:0 -10px;padding:0 10px;border-radius:10px;font-size:17px}
 .league li>span:nth-child(3){font-weight:800;font-size:19px;text-align:right}.league small{text-align:right}
@@ -213,6 +213,21 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   .sum,.answer{font-size:min(9vw,60px)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+.sections b em{font-style:normal;font-weight:600;font-size:13px;line-height:1.1}
+.sections small{font-size:11px;letter-spacing:-.02em;white-space:nowrap}
+
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:20px}
+.mark{height:21px;width:auto;color:var(--mint);flex:none}
+.axis{position:relative;height:30px;margin:-2px 0 0;font-size:12px;color:var(--dim);display:flex;justify-content:space-between;align-items:flex-end}
+.axis::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;border-radius:1px;background:var(--mark)}
+.axis i{position:absolute;top:0;width:2px;height:6px;margin-left:-1px;background:var(--mark)}
+.axis .minute{height:10px;background:var(--dim)}
+.axis i:first-child{margin-left:0}.axis i:nth-child(7){margin-left:-2px}
+.axis span{line-height:1}.axis span:nth-last-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.soon{display:grid;place-items:center;height:96px;margin-top:12px;border-radius:14px;border:2px dashed var(--line);color:var(--dim)}
+.result header{margin-bottom:14px}
+.pace .axis+.note{margin-top:14px}
 </style>
 </head>
 <body>
@@ -445,26 +460,6 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const recent = before.slice(-30);
     return recent.length < GAMES_FOR_PACE ? null : now.map((n, i) => n - Math.round(mean(recent.map((r) => r[i] ?? 0))));
   }
-  var PLAYERS_FOR_CURVE = 50;
-  function standing(counts, score) {
-    let players = 0, below = 0, above = 0;
-    for (const [s, n] of counts) {
-      players += n;
-      if (s < score) below += n;
-      else if (s > score) above += n;
-    }
-    if (!players) return null;
-    return { players, median: medianOf(counts, players), betterThan: Math.floor(below * 100 / players), rank: above + 1, tied: players - below - above };
-  }
-  function medianOf(counts, players) {
-    const sorted = [...counts].filter(([, n]) => n > 0).sort(([a], [b]) => a - b);
-    const at = (position) => {
-      let seen = 0;
-      for (const [s, n] of sorted) if ((seen += n) >= position) return s;
-      return sorted.at(-1)[0];
-    };
-    return (at(Math.floor((players + 1) / 2)) + at(Math.floor(players / 2) + 1)) / 2;
-  }
 
   // src/app/chart.ts
   var W = 342;
@@ -505,36 +500,9 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const key = [scores.length >= 7 ? '<span class="k7">7-game average</span>' : "", scores.length >= 30 ? '<span class="k30">30-game average</span>' : ""].join("");
     return `<figure class="chart"><svg viewBox="0 0 ${W} ${height}" role="img" aria-label="${shown.length} scores in the order played, from ${shown[0].score} to ${shown.at(-1).score}">${grid}${dots}${line(thirty, "a30")}${line(seven, "a7")}</svg><figcaption><span class="kd">Each game</span>${key}</figcaption></figure>`;
   }
-  function distributionChart(counts, you, average, median2) {
-    if (!counts.size) return "";
-    const size = 5, height = 178, base = height - 24, top = 40;
-    const values = [...counts.keys(), you, ...average === null ? [] : [average]];
-    let low = Math.floor(Math.min(...values) / size) * size, high = Math.floor(Math.max(...values) / size) * size + size;
-    if (high - low < 30) {
-      low = Math.max(0, low - 10);
-      high = Math.max(high, low + 30);
-    }
-    const bars = /* @__PURE__ */ new Map();
-    for (const [s, n] of counts) {
-      const b = Math.floor(s / size) * size;
-      bars.set(b, (bars.get(b) ?? 0) + n);
-    }
-    const tallest = Math.max(...bars.values());
-    const x = (v) => (v - low) / (high - low) * W;
-    let out = "";
-    for (let b = low; b < high; b += size) {
-      const h = (bars.get(b) ?? 0) / tallest * (base - top);
-      const mine = you >= b && you < b + size;
-      out += `<rect${mine ? ' class="mine"' : ""} x="${x(b) + 1}" width="${x(b + size) - x(b) - 2}" y="${base - h}" height="${h}" rx="2"/>`;
-      if (b % (high - low > 140 ? 40 : 20) === 0) out += `<text x="${x(b)}" y="${height - 6}" text-anchor="${b === low ? "start" : x(b) > W - 14 ? "end" : "middle"}">${b}</text>`;
-    }
-    const mid = x(you + 0.5), side = mid > W - 60 ? "end" : mid < 60 ? "start" : "middle";
-    return `<figure class="chart dist"><svg viewBox="0 0 ${W} ${height}" role="img" aria-label="Number of players at each score. You scored ${you}. The median is ${median2}.">${out}
-    <line class="median" x1="${x(median2 + 0.5)}" x2="${x(median2 + 0.5)}" y1="${top}" y2="${base}"/>
-    ${average === null ? "" : `<line class="avg" x1="${x(average + 0.5)}" x2="${x(average + 0.5)}" y1="${base}" y2="${base + 9}"/>`}
-    <line class="you" x1="${mid}" x2="${mid}" y1="24" y2="${base}"/><text class="you" x="${mid}" y="16" text-anchor="${side}">You ${you}</text></svg>
-    <figcaption><span class="kmed">Median ${median2}</span>${average === null ? "" : `<span class="kavg">Your average ${average}</span>`}</figcaption></figure>`;
-  }
+
+  // src/app/brand.ts
+  var brand = `<strong class="brand"><svg class="mark" viewBox="-19 10 251 96" aria-hidden="true"><g transform="translate(213 0) scale(-1 1)"><mask id="numbat" maskUnits="userSpaceOnUse" x="-24" y="0" width="264" height="120"><rect x="-24" width="264" height="120" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M84 30 C74 44 72 57 77 69" stroke-width="4.8"/><path d="M100 22 C87 40 86 56 92 71" stroke-width="4.8"/><path d="M114 20 C102 40 101 55 108 71" stroke-width="4.8"/><path d="M130 22 C117 39 117 53 123 67" stroke-width="4.8"/><path d="M144 30 C133 43 132 53 136.500 61" stroke-width="4.8"/><path d="M189 44.500 L211 49" stroke-width="2.800"/></g></mask><path d="M66 53 C53 63 38 68 20 66 C9 65 0 61 -8 55 C-12 52 -17 55.500 -14.500 60 C-7 74 10 83 30 83 C43 83 53 80 61 75 C62.500 80 63 84 61 88 L55.500 98 C54 101 56 104 59.500 104 L73 104 C75.500 101 73.500 98 69 97.500 L80 86 C88 80 98 80 108 81 C122 82 135 80 145 75.500 L149.500 88 L148.500 98 C148.500 101.500 150.500 104 153.500 104 L166 104 C168 101 166 98 161 97.500 L160 74 C166 67 171 60 177 53.500 C190 55 208 54.500 227 52.500 C230 52 230 48.800 227 48 C215 44.500 204 38.500 193 34.500 C193.500 28 192.500 22 189.500 18 C187.500 15.500 185.500 16 184.500 18.500 L182 27 C181 22.500 179 19 177 17 C175 15 173 16 172.500 18.500 C171.500 24 172 30 174 35 C165 42.500 156 45 146 41 C134 36 124 28 108 28 C90 28 79 44 66 53 Z" fill="currentColor" mask="url(#numbat)"/></g></svg>Numbat</strong>`;
 
   // src/app/share.ts
   async function send(button, text) {
@@ -572,7 +540,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const above = scores.length ? Math.round(round.score - mean(scores.slice(-30))) : 0;
     const gaps = paceGaps(round.sections, before.map((r) => r.sections));
     return [
-      `Daily 120 #${roundNumber(Date.parse(round.day))}`,
+      `Numbat #${roundNumber(Date.parse(round.day))}`,
       `${round.score} correct in 120 seconds`,
       ...above > 0 ? [`↑ ${above} above my average`] : [],
       ...gaps ? [gaps.map((g) => SQUARE[paceOf(g)]).join("")] : [],
@@ -678,7 +646,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const isNew = !scores.length;
     root2.innerHTML = `
   <main class="home">
-    <header><strong>Daily 120</strong><span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
+    <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
     <p class="round">Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : "120"}</h1>
     <p class="lead">${today ? "today" : "seconds. Max sums"}</p>
@@ -691,7 +659,6 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
       <h2 id="sheet-title">Settings</h2>
       ${setting("clear", "Clear wrong answers", store.autoClear(), "Flash red, vanish", "Stay red until deleted")}
       ${setting("race", "Race your average", store.race(), "Track shown", "Track hidden")}
-      <button class="link" type="button" id="preview">Future results preview</button>
       <button class="second" value="done">Done</button>
     </form></dialog>
   </main>`;
@@ -701,10 +668,6 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     if (today) onShare(root2.querySelector("#share"), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink()));
     on("#practice", () => go.start("practice"));
     on("#progress", go.progress);
-    on("#preview", () => {
-      sheet.close();
-      go.preview();
-    });
     on("#settings", () => sheet.showModal());
     sheet.addEventListener("click", (e) => {
       if (e.target === sheet) sheet.close();
@@ -956,46 +919,6 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     };
   }
 
-  // src/app/preview.ts
-  var YOU = 55;
-  var HISTORY = [38, 41, 40, 44, 39, 43, 45, 42, 46, 44, 47, 43, 48, 45, 49, 46, 44, 50, 47, 51, 48, 46, 52, 49, 47, 53, 50, 48, 51, 49, 52, 50, 48, 53, 51, 49, YOU].map((score, i) => ({ score, day: new Date((dayNumber("2026-12-30") + i) * 864e5).toISOString().slice(0, 10) }));
-  var SAMPLE = new Map(Array.from({ length: 104 }, (_, i) => i + 4).map((v) => [v, Math.round(58 * (v / 36) ** 4 * Math.exp(4 * (1 - v / 36)) + (v > 60 && v < 78 ? 5 : 0))]).filter(([, n]) => n > 0));
-  var COUNTRY = /* @__PURE__ */ new Map([[24, 3], [31, 6], [38, 7], [44, 6], [49, 5], [YOU, 2], [63, 3], [72, 2]]);
-  var LEAGUE = [["Priya", 58, "51.2"], ["You", YOU, "48.4"], ["Tom", 49, "50.4"], ["Ana", 46, "44.0"]];
-  var PER_SECOND = Array.from({ length: 120 }, (_, i) => (i * 7 + Math.floor(i / 20) * 3) % 24 < 11 && i < 119 ? 1 : 0);
-  var USUAL = 8;
-  var BLOCKS = Array.from({ length: SECTIONS }, (_, i) => PER_SECOND.slice(i * 20, i * 20 + 20).reduce((a, b) => a + b, 0));
-  var ordinal = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
-  function previewScreen(root2, home2, view = 0) {
-    const counts = view === 0 ? SAMPLE : COUNTRY, s = standing(counts, YOU);
-    const enough = s.players >= PLAYERS_FOR_CURVE;
-    root2.innerHTML = `
-  <main class="result preview">
-    <p class="banner"><b>Preview.</b> All made up</p>
-    <header><strong>Round 37</strong><button class="link" id="back">Close</button></header>
-    <div class="score"><h1>${YOU}</h1><div class="verdict"><p><b>7 above 30-game average</b><small><em>New best, +2</em></small></p></div></div>
-    ${stripHtml(PER_SECOND, "Sample strip")}
-    <section><h2>${enough && s.betterThan ? `Better than ${s.betterThan}% so far` : `${s.tied > 1 ? "Joint " : ""}${ordinal(s.rank)} of ${s.players} ${view ? "Australians" : "players"} so far`}</h2>
-      ${tabs("view", ["Everyone", "Australia"], view)}
-      ${enough ? distributionChart(counts, YOU, 48, s.median) : `<p class="few">Chart from ${PLAYERS_FOR_CURVE} players</p>`}
-      <p class="note left">${plural(s.players, "player")}. Final at midnight UTC</p></section>
-    <div class="actions"><button class="main" id="share">Share</button></div>
-    <section><h2>The Sunday Club</h2><ol class="league">${LEAGUE.map(([n, score, avg], i) => `<li class="${n === "You" ? "you" : ""}"><span>${i + 1}</span><b>${n}</b><span>${score}</span><small>${avg}</small></li>`).join("")}</ol><p class="note left">Today, 30-day average. 4 of 6 played</p></section>
-    <section><h2>Daily rounds</h2>${historyChart(HISTORY, { show: 30, height: 170, byDate: true })}</section>
-    <p class="note left">Rest as now</p>
-  </main>`;
-    el(root2, "#back").addEventListener("click", home2);
-    el(root2, "#view").addEventListener("click", (e) => {
-      const tab = e.target.closest("[data-tab]");
-      if (tab) {
-        const at = scrollY;
-        previewScreen(root2, home2, Number(tab.dataset.tab));
-        scrollTo(0, at);
-      }
-    });
-    onShare(el(root2, "#share"), () => shareText({ ...HISTORY.at(-1), sections: BLOCKS }, HISTORY.slice(0, -1).map((r) => ({ ...r, sections: BLOCKS.map(() => USUAL) })), pageLink(), [`Better than ${standing(SAMPLE, YOU).betterThan}% of players`]).replace("\n", " (sample, not a real score)\n"));
-  }
-
   // src/app/progress.ts
   var PERIODS = [["30 games", 30], ["90 games", 90], ["All games", Infinity]];
   var KINDS = ["daily", "practice"];
@@ -1040,14 +963,15 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const second = score > best ? `<em>New best, +${score - best}</em>` : score === best ? "Equals best" : `Best ${best}`;
     return `<b class="${gap < 0 ? "below" : ""}">${first}</b><small>${second}</small>`;
   }
+  var AXIS2 = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? "" : ' class="minute"'} style="left:${i / 6 * 100}%"></i>`).join("")}<span>0</span><span>1 min</span><span>2 min</span></div>`;
   function sections(now, before) {
     const usual = paceGaps(now, before.map((r) => r.sections));
     const cells = now.map((n, i) => {
       const gap = usual?.[i] ?? 0;
       const look = usual ? paceOf(gap) : "";
-      return `<li class="${look}"><b>${n}</b>${usual ? `<small>${signed(gap)}</small>` : ""}</li>`;
+      return `<li class="${look}"><b>${n}${usual ? `<em>${signed(gap)}</em>` : ""}</b></li>`;
     }).join("");
-    return `<section class="pace"><h2>Every 20 seconds</h2><ol class="sections">${cells}</ol><p class="note">${usual ? "Against your usual: green ahead, amber level, outline behind" : `Compared with your usual from round ${GAMES_FOR_PACE + 1}`}</p></section>`;
+    return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS2}${usual ? '<p class="note">+/− vs your average</p>' : ""}</section>`;
   }
   var REPLAY_MS = 1500;
   function reveal(root2, { result }, before) {
@@ -1103,12 +1027,13 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const bestRun = Math.max(result.longestRun, ...before.map((r) => r.longestRun ?? 0));
     root2.innerHTML = `
   <main class="result">
-    <header><strong>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : "Practice"}</strong></header>
+    <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : "Practice"}</span></header>
     <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before)}</p><b id="live" aria-hidden="true"></b></div></div>
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
       ${history.length > 1 ? `<section><h2>${daily ? "Daily" : "Practice"} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ""}
       <div class="actions">${daily ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>' : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
+${daily ? '<section><h2>Everyone today</h2><p class="soon">Chart coming soon</p></section>' : ""}
       ${sections(result.sections, before)}
       ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
@@ -1137,7 +1062,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   var todays = () => store.rounds("daily").find((r) => r.day === utcDay(Date.now()));
   var home = () => show(() => {
     const day = utcDay(Date.now());
-    homeScreen(root, todays(), { start, progress: () => progress(), preview });
+    homeScreen(root, todays(), { start, progress: () => progress() });
     const check = window.setInterval(() => {
       if (utcDay(Date.now()) !== day) home();
     }, 5e3);
@@ -1145,10 +1070,6 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   });
   var progress = (kind = 0) => show(() => {
     progressScreen(root, home, kind);
-    scrollTo(0, 0);
-  });
-  var preview = () => show(() => {
-    previewScreen(root, home);
     scrollTo(0, 0);
   });
   function start(kind) {

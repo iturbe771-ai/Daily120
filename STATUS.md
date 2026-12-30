@@ -3,7 +3,7 @@
 **Stage 1, third iteration (corrections) built.** Waiting for the owner's five days of play.
 
 ## Works
-Daily round, practice, number pad, keyboard and numeric keypad, race, runs, streaks, reveal, results, progress screen with 7-game and 30-game averages, settings, labelled preview of the stage 2 results screen.
+Daily round, practice, number pad, keyboard and numeric keypad, race, runs, streaks, reveal, results, progress screen with 7-game and 30-game averages, settings, sharing.
 
 ## Known limits
 - Play in one tab only. Two tabs in the same round overwrite each other's answers.

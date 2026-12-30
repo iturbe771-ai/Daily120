@@ -36,14 +36,17 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 50 players (stage 2). A starting choice, not a statistical rule |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
 
+## Brand
+Working name: Numbat, provisional until trademark checks before public launch. A small mint silhouette with a striped back sits beside the name on the home and results screens. The favicon is a bolder head and shoulders. Never during play. Not an animal-themed game.
+
 ## Words on screen
 The fewest words that carry the meaning. Fragments are fine, full sentences are not needed. If a screen works without a line of text, leave the line out.
 
 ## Screens
-Home, settings, race explanation (once), play, results with a 1.5-second replay, progress, and a labelled design preview of the stage 2 results screen.
+Home, settings, race explanation (once), play, results with a 1.5-second replay, progress. The stage 2 results design lives in the owner's mock-ups, not on the site.
 
 ## Sharing
-Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, points above average (only when above), pace squares (from the 8th round), personal best and link. Practice cannot be shared. Preview shares are marked as samples.
+Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, points above average (only when above), pace squares (from the 8th round), personal best and link. Practice cannot be shared.
 
 ## Stage 2 screens, agreed but not built
 - Results order: score, distribution, share, leagues, history chart, detailed breakdown.

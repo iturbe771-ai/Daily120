@@ -3,7 +3,6 @@ import { ROUND_MS } from '../engine/game.ts';
 import { QUESTIONS_VERSION, RULES_VERSION } from '../engine/questions.ts';
 import { homeScreen, raceIntro } from './home.ts';
 import { finish, playScreen, rivals, type Finished } from './play.ts';
-import { previewScreen } from './preview.ts';
 import { progressScreen } from './progress.ts';
 import { resultScreen } from './results.ts';
 import { questionsVersion, randomId, store, type ActiveRound, type Kind } from './storage.ts';
@@ -20,13 +19,12 @@ function show(screen: () => void | (() => void)): void {
 const todays = () => store.rounds('daily').find((r) => r.day === utcDay(Date.now()));
 const home = (): void => show(() => {
   const day = utcDay(Date.now());
-  homeScreen(root, todays(), { start, progress: () => progress(), preview });
+  homeScreen(root, todays(), { start, progress: () => progress() });
   // A tab left open overnight moves on to the new round by itself.
   const check = window.setInterval(() => { if (utcDay(Date.now()) !== day) home(); }, 5_000);
   return () => clearInterval(check);
 });
 const progress = (kind = 0): void => show(() => { progressScreen(root, home, kind); scrollTo(0, 0); });
-const preview = (): void => show(() => { previewScreen(root, home); scrollTo(0, 0); });
 
 function start(kind: Kind): void {
   if (resume()) return; // a round is already running, perhaps in another tab

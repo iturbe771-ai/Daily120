@@ -1,4 +1,4 @@
-# Daily 120 (working title)
+# Numbat (working title)
 
 A daily mental arithmetic game: as many right answers as you can in 120 seconds. Stage 1 prototype.
 

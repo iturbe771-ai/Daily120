@@ -4,6 +4,7 @@ import { shareText } from '../engine/share.ts';
 import { GAMES_FOR_PACE, paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
 import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
+import { brand } from './brand.ts';
 import { onShare, pageLink } from './share.ts';
 import type { Finished } from './play.ts';
 import type { SavedRound } from './storage.ts';
@@ -23,16 +24,16 @@ function comparison(score: number, before: readonly SavedRound[]): string {
   return `<b class="${gap < 0 ? 'below' : ''}">${first}</b><small>${second}</small>`;
 }
 
+/** One line for all six blocks: a tick every 20 seconds, taller at each minute. */
+const AXIS = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? '' : ' class="minute"'} style="left:${(i / 6) * 100}%"></i>`).join('')}<span>0</span><span>1 min</span><span>2 min</span></div>`;
 function sections(now: readonly number[], before: readonly SavedRound[]): string {
   const usual = paceGaps(now, before.map((r) => r.sections));
   const cells = now.map((n, i) => {
     const gap = usual?.[i] ?? 0;
     const look = usual ? paceOf(gap) : '';
-    return `<li class="${look}"><b>${n}</b>${usual ? `<small>${signed(gap)}</small>` : ''}</li>`;
+    return `<li class="${look}"><b>${n}${usual ? `<em>${signed(gap)}</em>` : ''}</b></li>`;
   }).join('');
-  return `<section class="pace"><h2>Every 20 seconds</h2><ol class="sections">${cells}</ol><p class="note">${usual
-    ? 'Against your usual: green ahead, amber level, outline behind'
-    : `Compared with your usual from round ${GAMES_FOR_PACE + 1}`}</p></section>`;
+  return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS}${usual ? '<p class="note">+/− vs your average</p>' : ''}</section>`;
 }
 
 const REPLAY_MS = 1_500;
@@ -87,7 +88,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
   const bestRun = Math.max(result.longestRun, ...before.map((r) => r.longestRun ?? 0));
   root.innerHTML = `
   <main class="result">
-    <header><strong>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : 'Practice'}</strong></header>
+    <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : 'Practice'}</span></header>
     <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before)}</p><b id="live" aria-hidden="true"></b></div></div>
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
@@ -95,6 +96,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
       <div class="actions">${daily
         ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>'
         : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
+${daily ? '<section><h2>Everyone today</h2><p class="soon">Chart coming soon</p></section>' : ''}
       ${sections(result.sections, before)}
       ${facts([['Longest run', result.longestRun], ['Best run ever', bestRun], ['Wrong', saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) =>
