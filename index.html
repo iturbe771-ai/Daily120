@@ -535,13 +535,10 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   // src/engine/share.ts
   var SQUARE = { ahead: "🟩", level: "🟨", behind: "⬜" };
   function shareText(round, before, link, extra = []) {
-    const scores = before.map((r) => r.score);
-    const above = scores.length ? Math.round(round.score - mean(scores.slice(-30))) : 0;
     const gaps = paceGaps(round.sections, before.map((r) => r.sections));
     return [
       `Numbat #${roundNumber(Date.parse(round.day))}`,
       `${round.score} correct in 120 seconds`,
-      ...above > 0 ? [`↑ ${above} above my average`] : [],
       gaps.map((g) => SQUARE[paceOf(g)]).join(""),
       ...extra,
       "",

@@ -46,7 +46,7 @@ The fewest words that carry the meaning. Fragments are fine, full sentences are 
 Home, settings, race explanation (once), play, results with a 1.5-second replay, progress. The stage 2 results design lives in the owner's mock-ups, not on the site.
 
 ## Sharing
-Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, points above average (only when above), pace squares and link. "Better than X%" is added in stage 2, once real players can be counted. Practice cannot be shared.
+Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, pace squares and link. "Better than X%" is added in stage 2, once real players can be counted. Practice cannot be shared.
 
 ## Stage 2 screens, agreed but not built
 - Results order: score, distribution, share, leagues, history chart, detailed breakdown.
