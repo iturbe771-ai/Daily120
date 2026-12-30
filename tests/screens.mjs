@@ -251,6 +251,36 @@ await test('sharing: a phone opens its share screen, a computer copies, and clos
   assert.equal(await page.textContent('#share'), 'Copied'); await page.clock.runFor(2_000); assert.equal(await page.textContent('#share'), 'Share');
 });
 
+await test('counter: sends one score, shows and shares the percentage, and copes without a connection', async () => {
+  const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
+  const spy = ";window.sent=[];navigator.share=async(d)=>{sent.push(d.text)};";
+  const visit = async (reply, live = true) => {
+    const page = await open(phone, { seed: seedWith(today) + spy + (live ? "localStorage['d120.testCounter']='true';" : '') });
+    page.asked = [];
+    await page.route(/supabase\.co/, (r) => { page.asked.push(r.request().postDataJSON()); return reply ? r.fulfill({ json: reply, headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
+    await page.reload(); await page.waitForTimeout(400); return page;
+  };
+  let page = await visit([[12, 3], [20, 1], [31, 1]]);
+  assert.equal(page.asked.length, 1); assert.deepEqual([page.asked[0].p_day, page.asked[0].p_score], ['2026-12-30', 20]); assert.match(page.asked[0].p_player, /^[0-9a-f]{32}$/);
+  assert.equal(await page.textContent('#better'), 'Better than 60% of players'); await shot(page, 'home-better'); await fits(page, 'home with percentage');
+  await page.tap('#share'); assert.match((await page.evaluate(() => sent))[0], /🟨🟨🟨🟨🟩⬜\nBetter than 60% of players\n\nBeat me/);
+  for (const reply of [[[20, 1]], [[20, 1], [40, 5]], null, { odd: true }, [['20', 1]]]) {
+    page = await visit(reply); assert.equal(await page.textContent('#better'), '');
+    await page.tap('#share'); assert.doesNotMatch((await page.evaluate(() => sent))[0], /Better|NaN|undefined/); assert.deepEqual(page.problems, []);
+  }
+  page = await visit([[12, 3], [20, 1]], false); assert.equal(page.asked.length, 0, 'test copies never count');
+});
+await test('counter: the chart appears on real results from 50 players', async () => {
+  for (const [reply, chart] of [[[[10, 40], [20, 9], [1, 1]], true], [[[10, 40], [20, 5]], false]]) {
+    const page = await open(phone, { seed: "localStorage['d120.testCounter']='true'" });
+    await page.route(/supabase\.co/, (r) => r.fulfill({ json: reply, headers: { 'access-control-allow-origin': '*' } }));
+    await page.tap('#go'); await page.clock.runFor(2_200); for (let i = 0; i < 12; i++) await tap(page, await answer(page));
+    await page.clock.runFor(125_000); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#everyone h2'), /^Better than \d+% of players$/);
+    assert.equal(!!(await page.$('#everyone .dist')), chart); assert.equal(!!(await page.$('#everyone .soon')), !chart); await fits(page, 'everyone');
+  }
+});
+
 await test('two thumbs: an answer straight after a mistake is accepted and never covered', async () => {
   const page = await open(phone);
   await page.tap('#practice'); await page.clock.runFor(2_200);

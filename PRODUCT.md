@@ -33,7 +33,7 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | History chart | Daily rounds sit on their dates, so missed days are gaps. Averages count games. Periods are games, not days |
 | Pace blocks | Answers per 20 seconds against your average for that block, over the last 30 games. A first round is compared with its own even pace | 1 game |
 | Race | Your average pace over the last 30 games of the same kind. The end is your best | 1 earlier game |
-| Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 50 players (stage 2). A starting choice, not a statistical rule |
+| Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 1 beaten player. The chart needs 50 players |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
 
 ## Brand
@@ -46,7 +46,7 @@ The fewest words that carry the meaning. Fragments are fine, full sentences are 
 Home, settings, race explanation (once), play, results with a 1.5-second replay, progress. The stage 2 results design lives in the owner's mock-ups, not on the site.
 
 ## Sharing
-Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, pace squares and link. "Better than X%" is added in stage 2, once real players can be counted. Practice cannot be shared.
+Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, pace squares and link. "Better than X% of players" follows the squares whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.
 
 ## Stage 2 screens, agreed but not built
 - Results order: score, distribution, share, leagues, history chart, detailed breakdown.

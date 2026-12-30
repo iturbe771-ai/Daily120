@@ -20,6 +20,11 @@ A round is a seed plus a list of `{at, value}` entries. `verify()` plays them ag
 
 `checkSubmission()` in `submission.ts` is the only way untrusted text should reach `verify()`. It refuses oversized, malformed or wrongly versioned data without failing, and ignores any claimed score. It expects the current version, so the server must keep the previous one available for rounds running during an update.
 
+## Score counter (temporary)
+The Supabase project "numbat" holds one row per player per day: day, random player ID, score. The page can only call `submit_score()`, which records a score once and returns totals, never players. The SQL is in `database/`. The key in `src/app/everyone.ts` is meant to be public. Copies served without https never count.
+
+**It trusts whatever score it is sent.** Anyone technical could add fake ones. Clear the table before public launch. Stage 2 replaces it with checked rounds. Supabase pauses a free project after a week without use.
+
 ## Not acceptable for ranked play yet
 - The daily seed comes from the date inside the page, so future rounds can be worked out. The server must hold a secret seed.
 - Eligibility, start times and scores live in the browser. Two tabs can resume the same round, but each keeps its own copy and the last to save overwrites the other's answers.

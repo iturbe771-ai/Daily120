@@ -4,6 +4,7 @@ import { shareText } from '../engine/share.ts';
 import { paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
 import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
+import { betterThan, count, everyoneHtml } from './everyone.ts';
 import { brand } from './brand.ts';
 import { onShare, pageLink } from './share.ts';
 import type { Finished } from './play.ts';
@@ -85,6 +86,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
   const ops = secondsByOperation(result.answered), longest = Math.max(...ops.map((o) => o.seconds), 0.1);
   const slow = result.answered.length >= 6 ? slowest(result.answered) : [];
   const history = [...before, saved];
+  const usual = before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null;
   const bestRun = Math.max(result.longestRun, ...before.map((r) => r.longestRun ?? 0));
   root.innerHTML = `
   <main class="result">
@@ -96,7 +98,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
       <div class="actions">${daily
         ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>'
         : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
-${daily ? '<section><h2>Everyone today</h2><p class="soon">Chart coming soon</p></section>' : ''}
+      ${daily ? `<section id="everyone">${everyoneHtml(saved, usual)}</section>` : ''}
       ${sections(result.sections, before)}
       ${facts([['Longest run', result.longestRun], ['Best run ever', bestRun], ['Wrong', saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) =>
@@ -105,7 +107,9 @@ ${daily ? '<section><h2>Everyone today</h2><p class="soon">Chart coming soon</p>
         `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1000).toFixed(1)} s</span></li>`).join('')}</ul></section>` : ''}
     </div>
   </main>`;
-  onShare(root.querySelector('#share'), () => shareText(saved, before, pageLink()));
+  onShare(root.querySelector('#share'), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
+  const everyone = root.querySelector('#everyone');
+  if (everyone) void count(saved).then(() => { everyone.innerHTML = everyoneHtml(saved, usual); });
   el(root, '#again').addEventListener('click', go.practise);
   root.querySelector('#progress')?.addEventListener('click', go.progress);
   el(root, '#home').addEventListener('click', go.home);

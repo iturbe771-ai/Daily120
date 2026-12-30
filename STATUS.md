@@ -10,7 +10,7 @@ Daily round, practice, number pad, keyboard and numeric keypad, race, runs, stre
 - Scores live in one browser at one web address. Moving address starts a new history.
 - Results are checked only by the page itself, so prototype scores are not equal to future ranked results.
 - Practice is open to everyone for testing.
-- Leagues, rankings and the live distribution need the server. Sharing works now, without a ranking line.
+- Leagues and country rankings need the server. The score counter is live but trusts the scores it is sent.
 - The font loads from Google. Host it ourselves before launch.
 
 ## Next

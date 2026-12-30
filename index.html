@@ -228,6 +228,8 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
 .soon{display:grid;place-items:center;height:96px;margin-top:12px;border-radius:14px;border:2px dashed var(--line);color:var(--dim)}
 .result header{margin-bottom:14px}
 .pace .axis+.note{margin-top:14px}
+#better{color:var(--mint);font-weight:700;font-size:16px;margin:-12px 0 16px}
+#better:empty{display:none}
 </style>
 </head>
 <body>
@@ -373,11 +375,11 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   var HARD_ABOVE = { "+": 63, "-": 47, "×": 172, "÷": 157 };
   var isHard = (q) => difficulty(q) > HARD_ABOVE[q.op];
   var identity = (q) => q.op === "+" ? `+${Math.min(q.left, q.right)},${Math.max(q.left, q.right)}` : `${q.op}${q.left},${q.right}`;
-  function createRound(seed, count = ROUND_QUESTIONS) {
+  function createRound(seed, count2 = ROUND_QUESTIONS) {
     const random = createRandom(`v${QUESTIONS_VERSION}:${seed}`);
     const used = /* @__PURE__ */ new Set();
     const round = [];
-    while (round.length < count) {
+    while (round.length < count2) {
       const group = [];
       for (const op of OPERATIONS) for (const hard of [false, true]) {
         let q = make(op, random);
@@ -387,7 +389,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
       }
       round.push(...shuffled(group, random));
     }
-    return round.slice(0, count);
+    return round.slice(0, count2);
   }
   function orderForPlayer(round, playerSeed) {
     const random = createRandom(`order:${playerSeed}`);
@@ -439,7 +441,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
       return times.length ? [{ op, seconds: median(times) }] : [];
     });
   }
-  var slowest = (answered, count = 3) => [...answered].sort((a, b) => b.took - a.took).slice(0, count);
+  var slowest = (answered, count2 = 3) => [...answered].sort((a, b) => b.took - a.took).slice(0, count2);
 
   // src/engine/stats.ts
   var movingAverage = (scores, size) => scores.map((_, i) => i + 1 < size ? null : mean(scores.slice(i + 1 - size, i + 1)));
@@ -458,6 +460,26 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   function paceGaps(now, before) {
     const recent = before.slice(-30);
     return now.map((n, i) => n - Math.round(mean(recent.length ? recent.map((r) => r[i] ?? 0) : now)));
+  }
+  var PLAYERS_FOR_CURVE = 50;
+  function standing(counts, score) {
+    let players = 0, below = 0, above = 0;
+    for (const [s, n] of counts) {
+      players += n;
+      if (s < score) below += n;
+      else if (s > score) above += n;
+    }
+    if (!players) return null;
+    return { players, median: medianOf(counts, players), betterThan: Math.floor(below * 100 / players), rank: above + 1, tied: players - below - above };
+  }
+  function medianOf(counts, players) {
+    const sorted = [...counts].filter(([, n]) => n > 0).sort(([a], [b]) => a - b);
+    const at = (position) => {
+      let seen = 0;
+      for (const [s, n] of sorted) if ((seen += n) >= position) return s;
+      return sorted.at(-1)[0];
+    };
+    return (at(Math.floor((players + 1) / 2)) + at(Math.floor(players / 2) + 1)) / 2;
   }
 
   // src/app/chart.ts
@@ -498,6 +520,128 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const dots = shown.map((r, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(r.score).toFixed(1)}" r="${i === shown.length - 1 ? 5 : shown.length > 45 ? 2 : 3}"${i === shown.length - 1 ? ' class="last"' : ""}/>`).join("");
     const key = [scores.length >= 7 ? '<span class="k7">7-game average</span>' : "", scores.length >= 30 ? '<span class="k30">30-game average</span>' : ""].join("");
     return `<figure class="chart"><svg viewBox="0 0 ${W} ${height}" role="img" aria-label="${shown.length} scores in the order played, from ${shown[0].score} to ${shown.at(-1).score}">${grid}${dots}${line(thirty, "a30")}${line(seven, "a7")}</svg><figcaption><span class="kd">Each game</span>${key}</figcaption></figure>`;
+  }
+  function distributionChart(counts, you, average, median2) {
+    if (!counts.size) return "";
+    const size = 5, height = 178, base = height - 24, top = 40;
+    const values = [...counts.keys(), you, ...average === null ? [] : [average]];
+    let low = Math.floor(Math.min(...values) / size) * size, high = Math.floor(Math.max(...values) / size) * size + size;
+    if (high - low < 30) {
+      low = Math.max(0, low - 10);
+      high = Math.max(high, low + 30);
+    }
+    const bars = /* @__PURE__ */ new Map();
+    for (const [s, n] of counts) {
+      const b = Math.floor(s / size) * size;
+      bars.set(b, (bars.get(b) ?? 0) + n);
+    }
+    const tallest = Math.max(...bars.values());
+    const x = (v) => (v - low) / (high - low) * W;
+    let out = "";
+    for (let b = low; b < high; b += size) {
+      const h = (bars.get(b) ?? 0) / tallest * (base - top);
+      const mine = you >= b && you < b + size;
+      out += `<rect${mine ? ' class="mine"' : ""} x="${x(b) + 1}" width="${x(b + size) - x(b) - 2}" y="${base - h}" height="${h}" rx="2"/>`;
+      if (b % (high - low > 140 ? 40 : 20) === 0) out += `<text x="${x(b)}" y="${height - 6}" text-anchor="${b === low ? "start" : x(b) > W - 14 ? "end" : "middle"}">${b}</text>`;
+    }
+    const mid = x(you + 0.5), side = mid > W - 60 ? "end" : mid < 60 ? "start" : "middle";
+    return `<figure class="chart dist"><svg viewBox="0 0 ${W} ${height}" role="img" aria-label="Number of players at each score. You scored ${you}. The median is ${median2}.">${out}
+    <line class="median" x1="${x(median2 + 0.5)}" x2="${x(median2 + 0.5)}" y1="${top}" y2="${base}"/>
+    ${average === null ? "" : `<line class="avg" x1="${x(average + 0.5)}" x2="${x(average + 0.5)}" y1="${base}" y2="${base + 9}"/>`}
+    <line class="you" x1="${mid}" x2="${mid}" y1="24" y2="${base}"/><text class="you" x="${mid}" y="16" text-anchor="${side}">You ${you}</text></svg>
+    <figcaption><span class="kmed">Median ${median2}</span>${average === null ? "" : `<span class="kavg">Your average ${average}</span>`}</figcaption></figure>`;
+  }
+
+  // src/app/storage.ts
+  var memory = /* @__PURE__ */ new Map();
+  function read(key, fallback) {
+    let raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch {
+    }
+    raw ??= memory.get(key);
+    if (!raw) return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+  function write(key, value) {
+    const raw = JSON.stringify(value);
+    memory.set(key, raw);
+    try {
+      localStorage.setItem(key, raw);
+    } catch {
+    }
+  }
+  var questionsVersion = (r) => r.questions ?? 1;
+  var PRACTICE_KEPT = 2e3;
+  var store = {
+    rounds: (kind) => read(`d120.${kind}`, []),
+    /** Rounds that may be averaged and compared: one kind, with rules and questions that score alike.
+     *  A round that was started always counts, even at zero. A day that was never started is simply absent. */
+    history: (kind) => store.rounds(kind).filter((r) => COMPARABLE_RULES.includes(r.rules) && COMPARABLE_QUESTIONS.includes(questionsVersion(r))),
+    /** Ranked and practice results are never mixed. One ranked result a day. */
+    add(round) {
+      const all = store.rounds(round.kind);
+      if (round.kind === "daily" && all.some((r) => r.day === round.day)) return false;
+      all.push(round);
+      write(`d120.${round.kind}`, round.kind === "practice" ? all.slice(-PRACTICE_KEPT) : all);
+      return true;
+    },
+    active: () => read("d120.active", null),
+    setActive: (round) => write("d120.active", round),
+    /** Today's totals from the score counter: how many players got each score. */
+    totals: () => read("d120.totals", null),
+    setTotals: (t) => write("d120.totals", t),
+    testCounter: () => read("d120.testCounter", false),
+    autoClear: () => read("d120.autoClear", true),
+    setAutoClear: (on) => write("d120.autoClear", on),
+    race: () => read("d120.race", true),
+    setRace: (on) => write("d120.race", on),
+    raceExplained: () => read("d120.raceExplained", false),
+    setRaceExplained: () => write("d120.raceExplained", true),
+    /** Decides this player's order inside each group of 8. */
+    player() {
+      let id = read("d120.player", "");
+      if (!id) write("d120.player", id = randomId());
+      return id;
+    }
+  };
+  var randomId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  // src/app/everyone.ts
+  var COUNTER = "https://menybsnbessddvedazqh.supabase.co/rest/v1/rpc/submit_score";
+  var KEY = "sb_publishable_PSUsHBpeDdBt0ng8GS4Rgg_17y-qc6f";
+  var isLive = () => location.protocol === "https:" || store.testCounter();
+  var isPairs = (v) => Array.isArray(v) && v.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => Number.isInteger(n) && n >= 0));
+  async function count(round) {
+    if (!isLive()) return;
+    try {
+      const reply = await fetch(COUNTER, {
+        method: "POST",
+        headers: { apikey: KEY, "content-type": "application/json" },
+        signal: AbortSignal.timeout(8e3),
+        body: JSON.stringify({ p_day: round.day, p_player: store.player(), p_score: round.score })
+      });
+      const pairs = reply.ok ? await reply.json() : null;
+      if (isPairs(pairs)) store.setTotals({ day: round.day, pairs });
+    } catch {
+    }
+  }
+  var totals = (day) => {
+    const kept = store.totals();
+    return new Map(kept?.day === day ? kept.pairs : []);
+  };
+  function betterThan(round) {
+    const s = standing(totals(round.day), round.score);
+    return s && s.betterThan > 0 ? `Better than ${s.betterThan}% of players` : "";
+  }
+  function everyoneHtml(round, average) {
+    const counts = totals(round.day), s = standing(counts, round.score);
+    return `<h2>${betterThan(round) || "Everyone today"}</h2>${s && s.players >= PLAYERS_FOR_CURVE ? distributionChart(counts, round.score, average, s.median) : '<p class="soon">Chart coming soon</p>'}`;
   }
 
   // src/app/brand.ts
@@ -553,65 +697,9 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     return found;
   }
   var calmMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var markClass = (count) => count > 1 ? "two" : count === 1 ? "one" : "";
+  var markClass = (count2) => count2 > 1 ? "two" : count2 === 1 ? "one" : "";
   var stripHtml = (perSecond, label) => `<div class="strip" role="img" aria-label="${label}">${perSecond.map((n) => `<i class="${markClass(n)}"></i>`).join("")}</div>`;
   var opSign = (op) => op === "-" ? "−" : op;
-
-  // src/app/storage.ts
-  var memory = /* @__PURE__ */ new Map();
-  function read(key, fallback) {
-    let raw;
-    try {
-      raw = localStorage.getItem(key);
-    } catch {
-    }
-    raw ??= memory.get(key);
-    if (!raw) return fallback;
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return fallback;
-    }
-  }
-  function write(key, value) {
-    const raw = JSON.stringify(value);
-    memory.set(key, raw);
-    try {
-      localStorage.setItem(key, raw);
-    } catch {
-    }
-  }
-  var questionsVersion = (r) => r.questions ?? 1;
-  var PRACTICE_KEPT = 2e3;
-  var store = {
-    rounds: (kind) => read(`d120.${kind}`, []),
-    /** Rounds that may be averaged and compared: one kind, with rules and questions that score alike.
-     *  A round that was started always counts, even at zero. A day that was never started is simply absent. */
-    history: (kind) => store.rounds(kind).filter((r) => COMPARABLE_RULES.includes(r.rules) && COMPARABLE_QUESTIONS.includes(questionsVersion(r))),
-    /** Ranked and practice results are never mixed. One ranked result a day. */
-    add(round) {
-      const all = store.rounds(round.kind);
-      if (round.kind === "daily" && all.some((r) => r.day === round.day)) return false;
-      all.push(round);
-      write(`d120.${round.kind}`, round.kind === "practice" ? all.slice(-PRACTICE_KEPT) : all);
-      return true;
-    },
-    active: () => read("d120.active", null),
-    setActive: (round) => write("d120.active", round),
-    autoClear: () => read("d120.autoClear", true),
-    setAutoClear: (on) => write("d120.autoClear", on),
-    race: () => read("d120.race", true),
-    setRace: (on) => write("d120.race", on),
-    raceExplained: () => read("d120.raceExplained", false),
-    setRaceExplained: () => write("d120.raceExplained", true),
-    /** Decides this player's order inside each group of 8. */
-    player() {
-      let id = read("d120.player", "");
-      if (!id) write("d120.player", id = randomId());
-      return id;
-    }
-  };
-  var randomId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
   // src/app/ui.ts
   var plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
@@ -644,12 +732,12 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
     <p class="round">Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : "120"}</h1>
-    <p class="lead">${today ? "today" : "seconds. Max sums"}</p>
+    <p class="lead">${today ? "today" : "seconds. Max sums"}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ""}
     ${stripHtml(new Array(120).fill(0), "One mark for each of the 120 seconds")}
     ${today ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>' : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
     <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? "Free. No sign-up" : "1 go a day"}</p>
     ${isNew ? "" : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ""}${facts([[scores.length < 30 ? "Average so far" : "30-game average", mean(scores.slice(-30)).toFixed(1)], ["Best", Math.max(...scores)], ["Played", scores.length]])}${today ? "" : '<button class="link" id="progress">Progress</button>'}</section>`}
-    <p class="note foot">Saved on this device only</p>
+    <p class="note foot">History on this device. Score sent anonymously</p>
     <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
       <h2 id="sheet-title">Settings</h2>
       ${setting("clear", "Clear wrong answers", store.autoClear(), "Flash red, vanish", "Stay red until deleted")}
@@ -660,7 +748,13 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const sheet = el(root2, "#sheet");
     const on = (id, run) => root2.querySelector(id)?.addEventListener("click", run);
     on("#go", () => today ? go.progress() : go.start("daily"));
-    if (today) onShare(root2.querySelector("#share"), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink()));
+    if (today) {
+      onShare(root2.querySelector("#share"), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink(), [betterThan(today)].filter(Boolean)));
+      const better = el(root2, "#better");
+      void count(today).then(() => {
+        better.textContent = betterThan(today);
+      });
+    }
     on("#practice", () => go.start("practice"));
     on("#progress", go.progress);
     on("#settings", () => sheet.showModal());
@@ -974,7 +1068,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const marks = [...root2.querySelectorAll(".strip i")];
     const scores = before.map((r) => r.score);
     const average = scores.length ? mean(scores.slice(-30)) : Infinity, best = scores.length ? Math.max(...scores) : Infinity;
-    let frame = 0, began = 0, second = 0, count = 0;
+    let frame = 0, began = 0, second = 0, count2 = 0;
     const finish2 = () => {
       cancelAnimationFrame(frame);
       main.removeEventListener("pointerdown", finish2);
@@ -1000,11 +1094,11 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
       began ||= now;
       const reached = Math.min(marks.length, Math.floor((now - began) / REPLAY_MS * marks.length));
       for (; second < reached; second++) {
-        count += result.perSecond[second];
+        count2 += result.perSecond[second];
         marks[second].className = markClass(result.perSecond[second]);
       }
-      number.textContent = String(count);
-      const text = count > best ? "Past best" : count > average ? "Past average" : "";
+      number.textContent = String(count2);
+      const text = count2 > best ? "Past best" : count2 > average ? "Past average" : "";
       if (live.textContent !== text) live.textContent = text;
       if (reached < marks.length) frame = requestAnimationFrame(step);
       else finish2();
@@ -1019,6 +1113,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const ops = secondsByOperation(result.answered), longest = Math.max(...ops.map((o) => o.seconds), 0.1);
     const slow = result.answered.length >= 6 ? slowest(result.answered) : [];
     const history = [...before, saved];
+    const usual = before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null;
     const bestRun = Math.max(result.longestRun, ...before.map((r) => r.longestRun ?? 0));
     root2.innerHTML = `
   <main class="result">
@@ -1028,14 +1123,18 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     <div class="later">
       ${history.length > 1 ? `<section><h2>${daily ? "Daily" : "Practice"} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ""}
       <div class="actions">${daily ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>' : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
-${daily ? '<section><h2>Everyone today</h2><p class="soon">Chart coming soon</p></section>' : ""}
+      ${daily ? `<section id="everyone">${everyoneHtml(saved, usual)}</section>` : ""}
       ${sections(result.sections, before)}
       ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
       ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}
     </div>
   </main>`;
-    onShare(root2.querySelector("#share"), () => shareText(saved, before, pageLink()));
+    onShare(root2.querySelector("#share"), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
+    const everyone = root2.querySelector("#everyone");
+    if (everyone) void count(saved).then(() => {
+      everyone.innerHTML = everyoneHtml(saved, usual);
+    });
     el(root2, "#again").addEventListener("click", go.practise);
     root2.querySelector("#progress")?.addEventListener("click", go.progress);
     el(root2, "#home").addEventListener("click", go.home);

@@ -47,6 +47,10 @@ export const store = {
   },
   active: () => read<ActiveRound | null>('d120.active', null),
   setActive: (round: ActiveRound | null) => write('d120.active', round),
+  /** Today's totals from the score counter: how many players got each score. */
+  totals: () => read<{ day: string; pairs: [number, number][] } | null>('d120.totals', null),
+  setTotals: (t: { day: string; pairs: [number, number][] }) => write('d120.totals', t),
+  testCounter: () => read('d120.testCounter', false),
   autoClear: () => read('d120.autoClear', true),
   setAutoClear: (on: boolean) => write('d120.autoClear', on),
   race: () => read('d120.race', true),
