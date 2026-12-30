@@ -1,7 +1,7 @@
 import { roundNumber } from '../engine/day.ts';
 import { mean, secondsByOperation, slowest } from '../engine/result.ts';
 import { shareText } from '../engine/share.ts';
-import { GAMES_FOR_PACE, paceGaps, paceOf } from '../engine/stats.ts';
+import { paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
 import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
 import { brand } from './brand.ts';
@@ -27,13 +27,13 @@ function comparison(score: number, before: readonly SavedRound[]): string {
 /** One line for all six blocks: a tick every 20 seconds, taller at each minute. */
 const AXIS = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? '' : ' class="minute"'} style="left:${(i / 6) * 100}%"></i>`).join('')}<span>0</span><span>1 min</span><span>2 min</span></div>`;
 function sections(now: readonly number[], before: readonly SavedRound[]): string {
-  const usual = paceGaps(now, before.map((r) => r.sections));
+  const gaps = paceGaps(now, before.map((r) => r.sections));
   const cells = now.map((n, i) => {
-    const gap = usual?.[i] ?? 0;
-    const look = usual ? paceOf(gap) : '';
-    return `<li class="${look}"><b>${n}${usual ? `<em>${signed(gap)}</em>` : ''}</b></li>`;
+    const gap = gaps[i]!;
+    const look = paceOf(gap);
+    return `<li class="${look}"><b>${n}<em>${signed(gap)}</em></b></li>`;
   }).join('');
-  return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS}${usual ? '<p class="note">+/− vs your average</p>' : ''}</section>`;
+  return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS}<p class="note">+/− vs your ${before.length ? 'average' : 'pace this round'}</p></section>`;
 }
 
 const REPLAY_MS = 1_500;

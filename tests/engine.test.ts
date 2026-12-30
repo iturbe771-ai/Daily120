@@ -296,10 +296,10 @@ test('days turn over at midnight UTC', () => {
 });
 test('a shared result says only what is true, in few lines', () => {
   const day = (i: number) => utcDay(Date.UTC(2026, 11, 30 + i)), first = { day: day(0), score: 20, sections: [3, 4, 2, 3, 7, 1] };
-  assert.equal(shareText(first, [], 'https://x/'), 'Numbat #1\n20 correct in 120 seconds\n\nBeat me: https://x/');
+  assert.equal(shareText(first, [], 'https://x/'), 'Numbat #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n\nBeat me: https://x/');
   const week = Array.from({ length: 7 }, (_, i) => ({ day: day(i), score: 20 + (i % 2), sections: [4, 4, 3, 4, 4, 1] }));
   assert.equal(shareText({ day: day(7), score: 26, sections: [6, 5, 3, 4, 7, 1] }, week, 'https://x/', ['Better than 70% of players']),
-    'Numbat #8\n26 correct in 120 seconds\n↑ 6 above my average\n🟩🟨🟨🟨🟩🟨\nBetter than 70% of players\nNew personal best\n\nBeat me: https://x/');
+    'Numbat #8\n26 correct in 120 seconds\n↑ 6 above my average\n🟩🟨🟨🟨🟩🟨\nBetter than 70% of players\n\nBeat me: https://x/');
   const low = shareText({ day: day(7), score: 12, sections: [2, 2, 2, 2, 2, 2] }, week, 'https://x/');
-  assert.doesNotMatch(low, /average|best/); assert.match(low, /⬜⬜🟨⬜⬜🟨/);
+  assert.doesNotMatch(low, /average/); assert.match(low, /⬜⬜🟨⬜⬜🟨/);
 });

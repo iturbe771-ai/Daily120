@@ -239,7 +239,7 @@ await test('race: passing your best is marked', async () => {
 await test('sharing: a phone opens its share screen, a computer copies, and closing it is harmless', async () => {
   const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
   const spy = (outcome) => `;window.sent=[];navigator.share=(d)=>{sent.push(d);return ${outcome}};Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{sent.push('copied '+t)}}});`;
-  const want = `Numbat #1\n20 correct in 120 seconds\n\nBeat me: ${url}`;
+  const want = `Numbat #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n\nBeat me: ${url}`;
   let page = await open(phone, { seed: seedWith(today) + spy('Promise.resolve()') });
   await shot(page, 'home-share'); await fits(page, 'home with share'); await page.tap('#share');
   assert.deepEqual(await page.evaluate(() => sent), [{ text: want }]);

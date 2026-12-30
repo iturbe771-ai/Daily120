@@ -24,11 +24,11 @@ export function usualRange(scores: readonly number[]): readonly [number, number]
 export type Pace = 'ahead' | 'level' | 'behind';
 export const paceOf = (gap: number): Pace => (gap >= 2 ? 'ahead' : gap <= -2 ? 'behind' : 'level');
 
-export const GAMES_FOR_PACE = 7;
-/** Each block against the average of the last 30 games. Null until there are 7. */
-export function paceGaps(now: readonly number[], before: readonly (readonly number[])[]): number[] | null {
+/** Each block against your average for that block over the last 30 games.
+ *  In a first round the only average is that round's own pace, so every round can be compared. */
+export function paceGaps(now: readonly number[], before: readonly (readonly number[])[]): number[] {
   const recent = before.slice(-30);
-  return recent.length < GAMES_FOR_PACE ? null : now.map((n, i) => n - Math.round(mean(recent.map((r) => r[i] ?? 0))));
+  return now.map((n, i) => n - Math.round(mean(recent.length ? recent.map((r) => r[i] ?? 0) : now)));
 }
 
 export interface Standing {

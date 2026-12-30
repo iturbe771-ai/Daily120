@@ -31,7 +31,7 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | Improvement | Last 7 games minus first 7. Under 2 points reads "about level". No percentage if the first 7 averaged zero | 14 games |
 | Range so far | Middle 80% of the last 30 games. Describes the past, predicts nothing | 10 games |
 | History chart | Daily rounds sit on their dates, so missed days are gaps. Averages count games. Periods are games, not days |
-| Pace blocks | Answers per 20 seconds against your average for that block | 7 earlier games |
+| Pace blocks | Answers per 20 seconds against your average for that block, over the last 30 games. A first round is compared with its own even pace | 1 game |
 | Race | Your average pace over the last 30 games of the same kind. The end is your best | 1 earlier game |
 | Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 50 players (stage 2). A starting choice, not a statistical rule |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
@@ -46,13 +46,13 @@ The fewest words that carry the meaning. Fragments are fine, full sentences are 
 Home, settings, race explanation (once), play, results with a 1.5-second replay, progress. The stage 2 results design lives in the owner's mock-ups, not on the site.
 
 ## Sharing
-Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, points above average (only when above), pace squares (from the 8th round), personal best and link. Practice cannot be shared.
+Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, points above average (only when above), pace squares and link. "Better than X%" is added in stage 2, once real players can be counted. Practice cannot be shared.
 
 ## Stage 2 screens, agreed but not built
 - Results order: score, distribution, share, leagues, history chart, detailed breakdown.
 - League table: column headings, daily, 7-day and 30-day views, how many have played, "not played" shown differently from 0, own row highlighted, one daily round counting in every league.
 - 7-day and 30-day tables need a minimum number of rounds. Proposed, to settle in the design: 4 of 7 and 15 of 30.
-- Shared squares come from the six 20-second blocks against the player's usual: green 2 or more ahead, amber within 1, white 2 or more behind. The text stays hidden until Share is pressed.
+- Shared squares come from the six 20-second blocks against the player's usual: green 2 or more ahead, amber within 1, white 2 or more behind.
 
 ## Later
 Stage 2: anonymous players, ranked server scoring, score distribution, leagues, sharing with rankings and leagues. Stage 3: name, email sign-in, public launch. After real data: named levels.

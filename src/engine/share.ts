@@ -15,9 +15,8 @@ export function shareText(round: Shareable, before: readonly Shareable[], link: 
     `Numbat #${roundNumber(Date.parse(round.day))}`,
     `${round.score} correct in 120 seconds`,
     ...(above > 0 ? [`↑ ${above} above my average`] : []),
-    ...(gaps ? [gaps.map((g) => SQUARE[paceOf(g)]).join('')] : []),
+    gaps.map((g) => SQUARE[paceOf(g)]).join(''),
     ...extra,
-    ...(scores.length && round.score > Math.max(...scores) ? ['New personal best'] : []),
     '',
     `Beat me: ${link}`,
   ].join('\n');

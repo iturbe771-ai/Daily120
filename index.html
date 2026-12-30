@@ -455,10 +455,9 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     return [s[cut], s[s.length - 1 - cut]];
   }
   var paceOf = (gap) => gap >= 2 ? "ahead" : gap <= -2 ? "behind" : "level";
-  var GAMES_FOR_PACE = 7;
   function paceGaps(now, before) {
     const recent = before.slice(-30);
-    return recent.length < GAMES_FOR_PACE ? null : now.map((n, i) => n - Math.round(mean(recent.map((r) => r[i] ?? 0))));
+    return now.map((n, i) => n - Math.round(mean(recent.length ? recent.map((r) => r[i] ?? 0) : now)));
   }
 
   // src/app/chart.ts
@@ -543,9 +542,8 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
       `Numbat #${roundNumber(Date.parse(round.day))}`,
       `${round.score} correct in 120 seconds`,
       ...above > 0 ? [`↑ ${above} above my average`] : [],
-      ...gaps ? [gaps.map((g) => SQUARE[paceOf(g)]).join("")] : [],
+      gaps.map((g) => SQUARE[paceOf(g)]).join(""),
       ...extra,
-      ...scores.length && round.score > Math.max(...scores) ? ["New personal best"] : [],
       "",
       `Beat me: ${link}`
     ].join("\n");
@@ -965,13 +963,13 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   }
   var AXIS2 = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? "" : ' class="minute"'} style="left:${i / 6 * 100}%"></i>`).join("")}<span>0</span><span>1 min</span><span>2 min</span></div>`;
   function sections(now, before) {
-    const usual = paceGaps(now, before.map((r) => r.sections));
+    const gaps = paceGaps(now, before.map((r) => r.sections));
     const cells = now.map((n, i) => {
-      const gap = usual?.[i] ?? 0;
-      const look = usual ? paceOf(gap) : "";
-      return `<li class="${look}"><b>${n}${usual ? `<em>${signed(gap)}</em>` : ""}</b></li>`;
+      const gap = gaps[i];
+      const look = paceOf(gap);
+      return `<li class="${look}"><b>${n}<em>${signed(gap)}</em></b></li>`;
     }).join("");
-    return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS2}${usual ? '<p class="note">+/− vs your average</p>' : ""}</section>`;
+    return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS2}<p class="note">+/− vs your ${before.length ? "average" : "pace this round"}</p></section>`;
   }
   var REPLAY_MS = 1500;
   function reveal(root2, { result }, before) {
