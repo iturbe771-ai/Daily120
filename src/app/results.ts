@@ -3,6 +3,8 @@ import { mean, secondsByOperation, slowest } from '../engine/result.ts';
 import { shareText } from '../engine/share.ts';
 import { paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
+import { averages } from './daytabs.ts';
+import { friendsPanel } from './friends.ts';
 import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
 import { betterThan, count, everyoneHtml } from './everyone.ts';
 import { brand } from './brand.ts';
@@ -27,7 +29,7 @@ function comparison(score: number, before: readonly SavedRound[]): string {
 
 /** One line for all six blocks: a tick every 20 seconds, taller at each minute. */
 const AXIS = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? '' : ' class="minute"'} style="left:${(i / 6) * 100}%"></i>`).join('')}<span>0</span><span>1 min</span><span>2 min</span></div>`;
-function sections(now: readonly number[], before: readonly SavedRound[]): string {
+export function sections(now: readonly number[], before: readonly SavedRound[]): string {
   const gaps = paceGaps(now, before.map((r) => r.sections));
   const cells = now.map((n, i) => {
     const gap = gaps[i]!;
@@ -79,11 +81,6 @@ function reveal(root: HTMLElement, { result }: Finished, before: readonly SavedR
   return finish;
 }
 
-/** An average is named only once it has enough games behind it. */
-const averages = (all: readonly SavedRound[]): [string, string][] => {
-  const last = (n: number) => mean(all.slice(-n).map((r) => r.score)).toFixed(1);
-  return all.length < 7 ? [['Average so far', last(7)]] : [['7-game average', last(7)], ...(all.length < 30 ? [] : [['30-game average', last(30)] as [string, string]])];
-};
 export interface ResultActions { practise(): void; progress(): void; home(): void }
 
 export function resultScreen(root: HTMLElement, { saved, result }: Finished, before: readonly SavedRound[], go: ResultActions): () => void {
@@ -103,7 +100,8 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
       <div class="actions">${daily
         ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>'
         : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
-      ${daily ? `${tabs('panel', ['Everyone', 'You', 'Pace'], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
+      ${daily ? `${tabs('panel', ['Everyone', 'Friends', 'You', 'Pace'], 0)}<section class="panel" id="everyone">${everyoneHtml(saved, usual)}</section>
+      <section class="panel" id="friends" hidden></section>
       <section class="panel" hidden><h2>Daily rounds</h2>${history.length > 1 ? historyChart(history, { show: 30, height: 150, byDate: true }) : ''}${facts([...averages(history), ['Best', Math.max(...history.map((r) => r.score))]])}<button class="link" id="progress">Progress</button></section>
       <div class="panel" hidden>` : ''}
       ${sections(result.sections, before)}
@@ -116,7 +114,9 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
   </main>`;
   onShare(root.querySelector('#share'), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
   const everyone = root.querySelector('#everyone');
-  if (everyone) void count(saved).then(() => { everyone.innerHTML = everyoneHtml(saved, usual); });
+  const counted = daily ? count(saved) : Promise.resolve(), friends = root.querySelector<HTMLElement>('#friends');
+  if (friends) friendsPanel(friends, counted);
+  if (everyone) void counted.then(() => { everyone.innerHTML = everyoneHtml(saved, usual); });
   const buttons = [...root.querySelectorAll('#panel [data-tab]')], panels = [...root.querySelectorAll<HTMLElement>('.panel')];
   buttons.forEach((b, i) => b.addEventListener('click', () => {
     panels.forEach((p, k) => { p.hidden = k !== i; });

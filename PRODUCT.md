@@ -43,7 +43,12 @@ Name: The 120. Description: 120 seconds, as many sums as you can. The name alone
 The fewest words that carry the meaning. Fragments are fine, full sentences are not needed. If a screen works without a line of text, leave the line out.
 
 ## Screens
-Home, settings, race explanation (once), play, results with a 1.5-second replay, progress. Daily results have three tabs under Share: Everyone, You, Pace. Country and Friends join them once they are real. The stage 2 results design lives in the owner's mock-ups, not on the site.
+Home, settings, race explanation (once), play, results with a 1.5-second replay, progress. Daily results have four tabs under Share: Everyone, Friends, You, Pace. The stage 2 results design lives in the owner's mock-ups, not on the site.
+
+After today's round, the home screen keeps the same four tabs, so the numbers can be seen again any time that day.
+
+## Friends
+A player gives a name (16 characters), names a group (24) and sends the invite link. No sign-up. One round counts in every group; up to 10 groups each, 50 people a group. Tables: today, 7 days (from 4 rounds), 30 days (from 15). Averages use calendar days and only days played. Equal scores share the best rank. Leaving deletes your name from the group, and an empty group is deleted. Only members can see a group.
 
 ## Sharing
 Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, pace squares and link. "Better than X% of players" follows the squares whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.

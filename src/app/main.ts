@@ -1,6 +1,7 @@
 import { dailySeed, utcDay } from '../engine/day.ts';
 import { ROUND_MS } from '../engine/game.ts';
 import { QUESTIONS_VERSION, RULES_VERSION } from '../engine/questions.ts';
+import { invited, joinScreen } from './friends.ts';
 import { homeScreen, raceIntro } from './home.ts';
 import { finish, playScreen, rivals, type Finished } from './play.ts';
 import { progressScreen } from './progress.ts';
@@ -17,7 +18,9 @@ function show(screen: () => void | (() => void)): void {
 }
 
 const todays = () => store.rounds('daily').find((r) => r.day === utcDay(Date.now()));
+let invite = invited(); // kept until any running round is finished
 const home = (): void => show(() => {
+  if (invite) { const code = invite; invite = ''; return joinScreen(root, code, home); }
   const day = utcDay(Date.now());
   homeScreen(root, todays(), { start, progress: () => progress() });
   // A tab left open overnight moves on to the new round by itself.
@@ -65,4 +68,5 @@ function resume(): boolean {
   else results(finish(active));
   return true;
 }
+addEventListener('hashchange', () => { invite = invited(); if (invite && !store.active()) home(); });
 if (!resume()) home();
