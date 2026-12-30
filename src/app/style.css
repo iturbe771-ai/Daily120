@@ -22,9 +22,9 @@ small,.small{font-size:14px;color:var(--dim)}
 .strip .one{height:72%;background:var(--mint)}
 .strip .two{height:100%;background:var(--mint)}
 
-.home h1{font-size:min(41vw,196px);margin:4px 0 0 -.03em}
-.round{margin-top:min(4vh,28px);color:var(--dim)}
-.home .lead{font-size:25px;line-height:1.25;font-weight:600;margin:14px 0 20px;max-width:15em}
+.home h1{font-size:min(41vw,196px);margin:4px 0 0;text-align:center;text-indent:-.05em}
+.round{margin-top:min(4vh,28px);color:var(--dim);text-align:center}
+.home .lead{font-size:25px;line-height:1.25;font-weight:600;margin:14px 0 20px;text-align:center}
 .home .main{margin-top:26px}
 .home .note{text-align:center;margin-top:12px}
 .home .foot{margin-top:auto;padding-top:20px}

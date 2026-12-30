@@ -36,6 +36,9 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 50 players (stage 2). A starting choice, not a statistical rule |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
 
+## Words on screen
+The fewest words that carry the meaning. Fragments are fine, full sentences are not needed. If a screen works without a line of text, leave the line out.
+
 ## Screens
 Home, settings, race explanation (once), play, results with a 1.5-second replay, progress, and a labelled design preview of the stage 2 results screen.
 

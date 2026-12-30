@@ -39,7 +39,7 @@ export function historyChart(rounds: readonly Point[], { show = rounds.length, h
     grid += span ? label(26, date(first), 'start') + label(W, date(first + span), 'end') : label(30 + (W - 40) / 2, date(first), 'middle');
     const middle = Math.round(span / 2);
     if (span >= 6) grid += label(30 + (middle / span) * (W - 40), date(first + middle), 'middle');
-  } else if (shown.length > 1) grid += label(26, `${shown.length} rounds, oldest first`, 'start') + label(W, 'Latest', 'end');
+  } else if (shown.length > 1) grid += label(26, 'Oldest', 'start') + label(W, 'Latest', 'end');
   // One average is a point; two or more make a line.
   const line = (values: readonly (number | null)[], name: string) => {
     const points = values.flatMap((v, i) => (v === null ? [] : [[x(i), y(v)] as const]));

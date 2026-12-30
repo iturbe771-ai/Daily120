@@ -59,12 +59,12 @@ await test('phone: a whole daily round with the number pad', async () => {
   assert.match(await page.textContent('.result header'), /Round 1/);
   assert.deepEqual(await page.locator('.result .facts dd').allTextContents(), ['41', '41', '1'], 'run, best run, wrong');
   await fits(page, 'result'); await page.screenshot({ path: 'test-output/phone-result.png', fullPage: true });
-  assert.equal(await page.textContent('.result .main'), 'See your progress', 'practice is not the main action after a daily round');
+  assert.equal(await page.textContent('.result .main'), 'Progress', 'practice is not the main action after a daily round');
   await page.tap('#home');
   assert.equal(await page.textContent('.home h1'), '46'); await shot(page, 'phone-home-after');
   await page.reload();
   assert.doesNotMatch(await page.textContent('#go'), /today/, 'the daily round cannot be played twice');
-  assert.match(await page.textContent('.recent'), /Your daily rounds.*46/s, 'home shows daily results');
+  assert.match(await page.textContent('.recent'), /Daily rounds.*46/s, 'home shows daily results');
   await page.clock.runFor(13 * 3_600_000); await page.reload();
   assert.match(await page.textContent('#go'), /today/, 'a new round opens after midnight UTC');
   assert.deepEqual(page.problems, []);
@@ -157,7 +157,7 @@ await test('race: explained once, daily never races practice, and it can be hidd
   assert.equal(await page.$('.race'), null, 'no daily history, so no race, whatever practice holds');
   await page.evaluate(() => localStorage.removeItem('d120.active')); await page.reload();
   await page.tap('#practice');
-  assert.match(await page.textContent('.intro'), /Amber is your average/); await shot(page, 'race-intro');
+  assert.match(await page.textContent('.intro'), /Your average/); await shot(page, 'race-intro');
   await page.tap('#ready'); await page.clock.runFor(2_200);
   assert.ok(await page.$('.race'));
   await page.tap('#quit'); await page.tap('#practice'); await page.clock.runFor(2_200);
@@ -170,7 +170,7 @@ await test('race: explained once, daily never races practice, and it can be hidd
 await test('one attempt: Cancel in the countdown is free, but seeing question 1 uses the day', async () => {
   const page = await open(phone, { seed: seedWith(played(8)) });
   await page.tap('#go'); await page.clock.runFor(900);
-  assert.match(await page.textContent('.play'), /Your one go today/); await shot(page, 'countdown');
+  assert.match(await page.textContent('.play'), /1 go today/); await shot(page, 'countdown');
   await page.tap('#quit'); await page.reload();
   assert.match(await page.textContent('#go'), /today/, 'cancelling costs nothing');
   await page.tap('#go'); await page.clock.runFor(2_200);
@@ -179,7 +179,7 @@ await test('one attempt: Cancel in the countdown is free, but seeing question 1 
   await page.reload(); await page.clock.runFor(1_000);
   assert.equal(await page.textContent('#sum'), first); assert.ok(+(await page.textContent('#left')) < 120, 'a reload does not restart the clock');
   await page.goto('about:blank'); await page.clock.runFor(200_000); await page.goto(url); await page.clock.runFor(2_000);
-  assert.match(await page.textContent('.result'), /counts as 0 in your averages/);
+  assert.match(await page.textContent('.result'), /Counts as 0/);
   await page.tap('#home');
   assert.doesNotMatch(await page.textContent('#go'), /today/, 'the day is used');
   assert.match(await page.textContent('.recent'), /38\.7/, 'an abandoned round counts as zero: 348 over 9 games');

@@ -4,7 +4,7 @@ import { paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
 import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
 import type { Finished } from './play.ts';
-import type { Kind, SavedRound } from './storage.ts';
+import type { SavedRound } from './storage.ts';
 import { facts, focusMain, signed } from './ui.ts';
 
 const NAMES = { '+': 'Addition', '-': 'Subtraction', '×': 'Multiplication', '÷': 'Division' };
@@ -12,17 +12,17 @@ const GAMES_FOR_PACE = 7;
 
 /** Always both comparisons: against the average, and against the best. */
 function comparison(score: number, before: readonly SavedRound[]): string {
-  if (!score) return '<b class="below">No right answers this time</b><small>It counts as 0 in your averages.</small>';
-  if (!before.length) return '<b>Your first mark is set</b><small>Next time, beat it.</small>';
+  if (!score) return '<b class="below">None right</b><small>Counts as 0</small>';
+  if (!before.length) return '<b>First score</b><small>Now beat it</small>';
   const scores = before.map((r) => r.score), best = Math.max(...scores);
   const gap = Math.round(score - mean(scores.slice(-30)));
-  const average = before.length < 30 ? 'your average so far' : 'your 30-game average';
+  const average = before.length < 30 ? 'average so far' : '30-game average';
   const first = gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? 'above' : 'below'} ${average}`;
-  const second = score > best ? `<em>New best, by ${score - best}</em>` : score === best ? 'Equals your best' : `Your best is ${best}`;
+  const second = score > best ? `<em>New best, +${score - best}</em>` : score === best ? 'Equals best' : `Best ${best}`;
   return `<b class="${gap < 0 ? 'below' : ''}">${first}</b><small>${second}</small>`;
 }
 
-function sections(kind: Kind, now: readonly number[], before: readonly SavedRound[]): string {
+function sections(now: readonly number[], before: readonly SavedRound[]): string {
   const recent = before.slice(-30);
   const usual = recent.length < GAMES_FOR_PACE ? null
     : Array.from({ length: SECTIONS }, (_, i) => Math.round(mean(recent.map((r) => r.sections[i] ?? 0))));
@@ -31,9 +31,9 @@ function sections(kind: Kind, now: readonly number[], before: readonly SavedRoun
     const look = usual ? paceOf(gap) : '';
     return `<li class="${look}"><b>${n}</b>${usual ? `<small>${signed(gap)}</small>` : ''}</li>`;
   }).join('');
-  return `<section class="pace"><h2>Right answers every 20 seconds</h2><ol class="sections">${cells}</ol><p class="note">${usual
-    ? 'Below each: against your usual. Green is 2 or more ahead, amber is within 1, outlined is 2 or more behind.'
-    : `From your ${GAMES_FOR_PACE + 1}th ${kind} round, each block is compared with your usual pace.`}</p></section>`;
+  return `<section class="pace"><h2>Every 20 seconds</h2><ol class="sections">${cells}</ol><p class="note">${usual
+    ? 'Against your usual: green ahead, amber level, outline behind'
+    : `Compared with your usual from round ${GAMES_FOR_PACE + 1}`}</p></section>`;
 }
 
 const REPLAY_MS = 1_500;
@@ -66,7 +66,7 @@ function reveal(root: HTMLElement, { result }: Finished, before: readonly SavedR
       marks[second]!.className = markClass(result.perSecond[second]!);
     }
     number.textContent = String(count);
-    const text = count > best ? 'Past your best' : count > average ? 'Past your average' : '';
+    const text = count > best ? 'Past best' : count > average ? 'Past average' : '';
     if (live.textContent !== text) live.textContent = text;
     if (reached < marks.length) frame = requestAnimationFrame(step);
     else finish();
@@ -92,13 +92,13 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
     <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before)}</p><b id="live" aria-hidden="true"></b></div></div>
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
-      ${history.length > 1 ? `<section><h2>Your ${daily ? 'daily' : 'practice'} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ''}
-      <div class="actions"><button class="main" id="${daily ? 'progress' : 'again'}">${daily ? 'See your progress' : 'Practise again'}</button><div class="pair">${daily ? '<button class="second" id="again">Practise</button>' : ''}<button class="second" id="home">Done</button></div></div>
-      ${sections(saved.kind, result.sections, before)}
-      ${facts([[daily ? "Today's longest run" : 'Longest run', result.longestRun], ['All-time longest', bestRun], ['Wrong answers', saved.misses]])}
-      ${ops.length ? `<section><h2>Typical time per answer</h2><ul class="ops">${ops.map((o) =>
+      ${history.length > 1 ? `<section><h2>${daily ? 'Daily' : 'Practice'} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ''}
+      <div class="actions"><button class="main" id="${daily ? 'progress' : 'again'}">${daily ? 'Progress' : 'Again'}</button><div class="pair">${daily ? '<button class="second" id="again">Practice</button>' : ''}<button class="second" id="home">Done</button></div></div>
+      ${sections(result.sections, before)}
+      ${facts([['Longest run', result.longestRun], ['Best run ever', bestRun], ['Wrong', saved.misses]])}
+      ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) =>
         `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? 'slow' : ''}" style="width:${(o.seconds / longest) * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join('')}</ul></section>` : ''}
-      ${slow.length ? `<section><h2>The ones that held you up</h2><ul class="slow-list">${slow.map(({ question: q, took }) =>
+      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) =>
         `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1000).toFixed(1)} s</span></li>`).join('')}</ul></section>` : ''}
     </div>
   </main>`;

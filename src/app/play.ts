@@ -170,7 +170,7 @@ export function playScreen(root: HTMLElement, round: ActiveRound, resuming: bool
   function countdown(n: number): void {
     if (n === 0) return claim() ? begin() : quit();
     sum.textContent = String(n);
-    if (round.kind === 'daily') run.textContent = 'Your one go today';
+    if (round.kind === 'daily') run.textContent = '1 go today';
     timer = window.setTimeout(() => countdown(n - 1), 700);
   }
 

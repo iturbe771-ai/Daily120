@@ -19,19 +19,18 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
     <header><strong>Daily 120</strong><span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ''}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
     <p class="round">Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : '120'}</h1>
-    <p class="lead">${today ? 'is your score today.' : 'seconds. Answer as many sums as you can.'}</p>
+    <p class="lead">${today ? 'today' : 'seconds. Max sums'}</p>
     ${stripHtml(new Array(120).fill(0), 'One mark for each of the 120 seconds')}
-    ${isNew ? '<p class="note left">One mark a second. They rise when you get a sum right.</p>' : ''}
-    <button class="main" id="go">${today ? 'See your progress' : "Play today's round"}</button>
-    <button class="second" id="practice">${today ? 'Practise' : 'Practise first'}</button>
-    <p class="note">${today ? `Round ${roundNumber(now) + 1} opens in ${countdown(msToNextRound(now))}` : isNew ? 'Free, with no sign-up.' : 'One go. Same questions for everyone.'}</p>
-    ${isNew ? '' : `<section class="recent"><h2>Your daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ''}${facts([[scores.length < 30 ? 'Average so far' : '30-game average', mean(scores.slice(-30)).toFixed(1)], ['Best', Math.max(...scores)], ['Played', scores.length]])}${today ? '' : '<button class="link" id="progress">See your progress</button>'}</section>`}
-    <p class="note foot">Prototype. Scores stay in this browser.</p>
+    <button class="main" id="go">${today ? 'Progress' : 'Play today'}</button>
+    <button class="second" id="practice">Practice</button>
+    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? 'Free. No sign-up' : '1 go a day'}</p>
+    ${isNew ? '' : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ''}${facts([[scores.length < 30 ? 'Average so far' : '30-game average', mean(scores.slice(-30)).toFixed(1)], ['Best', Math.max(...scores)], ['Played', scores.length]])}${today ? '' : '<button class="link" id="progress">Progress</button>'}</section>`}
+    <p class="note foot">Saved on this device only</p>
     <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
       <h2 id="sheet-title">Settings</h2>
-      ${setting('clear', 'Clear wrong answers for me', store.autoClear(), 'They flash red and disappear', 'They turn red and stay')}
-      ${setting('race', 'Race your usual pace', store.race(), 'The track shows if you are ahead', 'No track while you play')}
-      <button class="link" type="button" id="preview">Preview the future results screen</button>
+      ${setting('clear', 'Clear wrong answers', store.autoClear(), 'Flash red, vanish', 'Stay red until deleted')}
+      ${setting('race', 'Race your average', store.race(), 'Track shown', 'Track hidden')}
+      <button class="link" type="button" id="preview">Future results preview</button>
       <button class="second" value="done">Done</button>
     </form></dialog>
   </main>`;
@@ -53,11 +52,11 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
 export function raceIntro(root: HTMLElement, rounds: number, start: () => void): void {
   root.innerHTML = `
   <main class="intro">
-    <h1>Now race yourself</h1>
+    <h1>Race yourself</h1>
     <div class="race demo"><div class="track"><i id="usual" style="left:46%"></i><i id="me" style="left:60%"></i></div><span id="gap" class="up">3 ahead</span></div>
-    <ul><li><i class="dot me"></i>Green is you, right now</li><li><i class="dot usual"></i>Amber is your average pace${rounds < 7 ? `, from ${rounds === 1 ? 'one round' : `${rounds} rounds`} so far` : ''}</li><li><i class="dot end"></i>The line is your best score</li></ul>
+    <ul><li><i class="dot me"></i>You</li><li><i class="dot usual"></i>Your average${rounds < 7 ? ` so far` : ''}</li><li><i class="dot end"></i>Your best</li></ul>
     <button class="main" id="ready">Start</button>
-    <p class="note">You can turn this off in settings.</p>
+    <p class="note">Turn off in settings</p>
   </main>`;
   el(root, '#ready').addEventListener('click', start);
   focusMain(root);

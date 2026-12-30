@@ -34,9 +34,9 @@ small,.small{font-size:14px;color:var(--dim)}
 .strip .one{height:72%;background:var(--mint)}
 .strip .two{height:100%;background:var(--mint)}
 
-.home h1{font-size:min(41vw,196px);margin:4px 0 0 -.03em}
-.round{margin-top:min(4vh,28px);color:var(--dim)}
-.home .lead{font-size:25px;line-height:1.25;font-weight:600;margin:14px 0 20px;max-width:15em}
+.home h1{font-size:min(41vw,196px);margin:4px 0 0;text-align:center;text-indent:-.05em}
+.round{margin-top:min(4vh,28px);color:var(--dim);text-align:center}
+.home .lead{font-size:25px;line-height:1.25;font-weight:600;margin:14px 0 20px;text-align:center}
 .home .main{margin-top:26px}
 .home .note{text-align:center;margin-top:12px}
 .home .foot{margin-top:auto;padding-top:20px}
@@ -490,7 +490,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
       grid += span ? label(26, date(first), "start") + label(W, date(first + span), "end") : label(30 + (W - 40) / 2, date(first), "middle");
       const middle = Math.round(span / 2);
       if (span >= 6) grid += label(30 + middle / span * (W - 40), date(first + middle), "middle");
-    } else if (shown.length > 1) grid += label(26, `${shown.length} rounds, oldest first`, "start") + label(W, "Latest", "end");
+    } else if (shown.length > 1) grid += label(26, "Oldest", "start") + label(W, "Latest", "end");
     const line = (values, name) => {
       const points = values.flatMap((v, i) => v === null ? [] : [[x(i), y(v)]]);
       if (points.length === 1) return `<circle class="${name} only" cx="${points[0][0].toFixed(1)}" cy="${points[0][1].toFixed(1)}" r="5"/>`;
@@ -629,19 +629,18 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     <header><strong>Daily 120</strong><span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
     <p class="round">Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : "120"}</h1>
-    <p class="lead">${today ? "is your score today." : "seconds. Answer as many sums as you can."}</p>
+    <p class="lead">${today ? "today" : "seconds. Max sums"}</p>
     ${stripHtml(new Array(120).fill(0), "One mark for each of the 120 seconds")}
-    ${isNew ? '<p class="note left">One mark a second. They rise when you get a sum right.</p>' : ""}
-    <button class="main" id="go">${today ? "See your progress" : "Play today's round"}</button>
-    <button class="second" id="practice">${today ? "Practise" : "Practise first"}</button>
-    <p class="note">${today ? `Round ${roundNumber(now) + 1} opens in ${countdown(msToNextRound(now))}` : isNew ? "Free, with no sign-up." : "One go. Same questions for everyone."}</p>
-    ${isNew ? "" : `<section class="recent"><h2>Your daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ""}${facts([[scores.length < 30 ? "Average so far" : "30-game average", mean(scores.slice(-30)).toFixed(1)], ["Best", Math.max(...scores)], ["Played", scores.length]])}${today ? "" : '<button class="link" id="progress">See your progress</button>'}</section>`}
-    <p class="note foot">Prototype. Scores stay in this browser.</p>
+    <button class="main" id="go">${today ? "Progress" : "Play today"}</button>
+    <button class="second" id="practice">Practice</button>
+    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? "Free. No sign-up" : "1 go a day"}</p>
+    ${isNew ? "" : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ""}${facts([[scores.length < 30 ? "Average so far" : "30-game average", mean(scores.slice(-30)).toFixed(1)], ["Best", Math.max(...scores)], ["Played", scores.length]])}${today ? "" : '<button class="link" id="progress">Progress</button>'}</section>`}
+    <p class="note foot">Saved on this device only</p>
     <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
       <h2 id="sheet-title">Settings</h2>
-      ${setting("clear", "Clear wrong answers for me", store.autoClear(), "They flash red and disappear", "They turn red and stay")}
-      ${setting("race", "Race your usual pace", store.race(), "The track shows if you are ahead", "No track while you play")}
-      <button class="link" type="button" id="preview">Preview the future results screen</button>
+      ${setting("clear", "Clear wrong answers", store.autoClear(), "Flash red, vanish", "Stay red until deleted")}
+      ${setting("race", "Race your average", store.race(), "Track shown", "Track hidden")}
+      <button class="link" type="button" id="preview">Future results preview</button>
       <button class="second" value="done">Done</button>
     </form></dialog>
   </main>`;
@@ -666,11 +665,11 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
   function raceIntro(root2, rounds, start2) {
     root2.innerHTML = `
   <main class="intro">
-    <h1>Now race yourself</h1>
+    <h1>Race yourself</h1>
     <div class="race demo"><div class="track"><i id="usual" style="left:46%"></i><i id="me" style="left:60%"></i></div><span id="gap" class="up">3 ahead</span></div>
-    <ul><li><i class="dot me"></i>Green is you, right now</li><li><i class="dot usual"></i>Amber is your average pace${rounds < 7 ? `, from ${rounds === 1 ? "one round" : `${rounds} rounds`} so far` : ""}</li><li><i class="dot end"></i>The line is your best score</li></ul>
+    <ul><li><i class="dot me"></i>You</li><li><i class="dot usual"></i>Your average${rounds < 7 ? ` so far` : ""}</li><li><i class="dot end"></i>Your best</li></ul>
     <button class="main" id="ready">Start</button>
-    <p class="note">You can turn this off in settings.</p>
+    <p class="note">Turn off in settings</p>
   </main>`;
     el(root2, "#ready").addEventListener("click", start2);
     focusMain(root2);
@@ -858,7 +857,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     function countdown2(n) {
       if (n === 0) return claim() ? begin() : quit();
       sum.textContent = String(n);
-      if (round.kind === "daily") run.textContent = "Your one go today";
+      if (round.kind === "daily") run.textContent = "1 go today";
       timer = window.setTimeout(() => countdown2(n - 1), 700);
     }
     function press(key, touch) {
@@ -920,14 +919,14 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
     const enough = s.players >= PLAYERS_FOR_CURVE;
     root2.innerHTML = `
   <main class="result preview">
-    <p class="banner"><b>Design preview.</b> Every score and player below is made up.</p>
+    <p class="banner"><b>Preview.</b> All made up</p>
     <header><strong>Round 37</strong><button class="link" id="back">Close</button></header>
-    <div class="score"><h1>${YOU}</h1><div class="verdict"><p><b>7 above your 30-game average</b><small><em>New best, by 2</em></small></p></div></div>
+    <div class="score"><h1>${YOU}</h1><div class="verdict"><p><b>7 above 30-game average</b><small><em>New best, +2</em></small></p></div></div>
     ${stripHtml(PER_SECOND, "Sample strip")}
-    <section><h2>${enough && s.betterThan ? `Better than ${s.betterThan}% of players so far` : `${s.tied > 1 ? "Joint " : ""}${ordinal(s.rank)} of ${s.players} ${view ? "Australians" : "players"} so far`}</h2>
+    <section><h2>${enough && s.betterThan ? `Better than ${s.betterThan}% so far` : `${s.tied > 1 ? "Joint " : ""}${ordinal(s.rank)} of ${s.players} ${view ? "Australians" : "players"} so far`}</h2>
       ${tabs("view", ["Everyone", "Australia"], view)}
-      ${enough ? distributionChart(counts, YOU, 48, s.median) : `<p class="few">The chart appears once ${PLAYERS_FOR_CURVE} Australians have played. With fewer, a percentage would mislead.</p>`}
-      <p class="note left">${plural(s.players, "player")}. Provisional until the round closes at midnight UTC.</p></section>
+      ${enough ? distributionChart(counts, YOU, 48, s.median) : `<p class="few">Chart from ${PLAYERS_FOR_CURVE} players</p>`}
+      <p class="note left">${plural(s.players, "player")}. Final at midnight UTC</p></section>
     <div class="actions"><button class="main" id="share" aria-expanded="false">Share result</button><pre id="message" hidden>Daily 120 #37
 55 correct in 120 seconds
 ↑ 7 above my average
@@ -936,9 +935,9 @@ Better than ${standing(SAMPLE, YOU).betterThan}% of players
 New personal best
 
 Beat me: [link]</pre></div>
-    <section><h2>The Sunday Club</h2><ol class="league">${LEAGUE.map(([n, score, avg], i) => `<li class="${n === "You" ? "you" : ""}"><span>${i + 1}</span><b>${n}</b><span>${score}</span><small>${avg}</small></li>`).join("")}</ol><p class="note left">Today, then 30-day average. 4 of 6 have played.</p></section>
-    <section><h2>Your daily rounds</h2>${historyChart(HISTORY, { show: 30, height: 170, byDate: true })}</section>
-    <p class="note left">Below this: 20-second blocks, runs, time per operation and slowest sums, as they are now.</p>
+    <section><h2>The Sunday Club</h2><ol class="league">${LEAGUE.map(([n, score, avg], i) => `<li class="${n === "You" ? "you" : ""}"><span>${i + 1}</span><b>${n}</b><span>${score}</span><small>${avg}</small></li>`).join("")}</ol><p class="note left">Today, 30-day average. 4 of 6 played</p></section>
+    <section><h2>Daily rounds</h2>${historyChart(HISTORY, { show: 30, height: 170, byDate: true })}</section>
+    <p class="note left">Rest as now</p>
   </main>`;
     el(root2, "#back").addEventListener("click", home2);
     el(root2, "#view").addEventListener("click", (e) => {
@@ -964,20 +963,20 @@ Beat me: [link]</pre></div>
     const gained = improvement(scores), range = usualRange(scores), days = store.history("daily").map((r) => r.day);
     const last = scores.slice(-30), last7 = scores.slice(-7);
     const change = gained && Math.round(gained.points * 10) / 10;
-    const headline = !scores.length ? `No ${which} rounds yet` : change === null ? plural(scores.length, `${which} round`) : Math.abs(change) < 2 ? "About level with when you started" : change > 0 ? `Up ${change} since you started` : `Down ${-change} since you started`;
-    const detail = !scores.length ? "Play one and it will appear here." : gained ? `${signed(Math.round(gained.points * 10) / 10)} points${gained.percent === null ? "" : `, or ${signed(Math.round(gained.percent))}%`}. Your last 7 rounds against your first 7.` : `Improvement appears after 14 rounds. ${14 - scores.length} to go.`;
+    const headline = !scores.length ? `No ${which} rounds yet` : change === null ? plural(scores.length, `${which} round`) : Math.abs(change) < 2 ? "Level" : change > 0 ? `Up ${change}` : `Down ${-change}`;
+    const detail = !scores.length ? "" : gained ? `Last 7 rounds vs first 7${gained.percent === null ? "" : `: ${signed(Math.round(gained.percent))}%`}` : `Improvement shows in ${plural(14 - scores.length, "round")}`;
     root2.innerHTML = `
   <main class="progress">
-    <header><strong>Your progress</strong><button class="link" id="back">Done</button></header>
+    <header><strong>Progress</strong><button class="link" id="back">Done</button></header>
     ${tabs("kind", ["Daily rounds", "Practice"], kind)}
     <h1>${headline}</h1><p class="note left">${detail}</p>
     ${scores.length ? `
     ${scores.length > 30 ? tabs("period", PERIODS.map(([n]) => n), period) : ""}
     ${historyChart(rounds, { show: PERIODS[period][1], height: 240, byDate: which === "daily" })}
-    <p class="note left">${which === "daily" ? "Placed by date. Missed days are gaps, not zeros, and averages skip them." : "One step per round."}${scores.length < 7 ? " The 7-game average starts at round 7." : scores.length < 30 ? " The 30-game average starts at round 30." : ""}</p>
+    <p class="note left">${[which === "daily" ? "Gap = missed day" : "", scores.length < 7 ? "7-game average from round 7" : scores.length < 30 ? "30-game average from round 30" : ""].filter(Boolean).join(". ")}</p>
     <section><h2>Now</h2>${facts([[last7.length < 7 ? "Average so far" : "7-game average", mean(last7).toFixed(1)], [last.length < 30 ? `Average of ${last.length}` : "30-game average", mean(last).toFixed(1)], ...which === "daily" ? [["Days running", dayStreak(days, utcDay(Date.now()))]] : []])}</section>
     <section><h2>All time</h2>${facts([["Best", Math.max(...scores)], ["Played", scores.length], which === "daily" ? ["Longest streak", longestDayStreak(days)] : ["Longest run", Math.max(0, ...rounds.map((r) => r.longestRun ?? 0))]])}</section>
-    <section><h2>How steady you have been</h2><p class="${range ? "" : "note left"}">${range ? `Most of your last ${last.length} rounds scored between <b>${range[0]}</b> and <b>${range[1]}</b>.` : `Your range appears after 10 rounds. ${10 - scores.length} to go.`}</p></section>` : ""}
+    <section><h2>Your range</h2><p class="${range ? "" : "note left"}">${range ? `Last ${last.length} rounds, mostly <b>${range[0]}</b> to <b>${range[1]}</b>` : `Shows in ${plural(10 - scores.length, "round")}`}</p></section>` : ""}
   </main>`;
     el(root2, "#back").addEventListener("click", home2);
     const onTab = (id, run) => root2.querySelector(id)?.addEventListener("click", (e) => {
@@ -992,16 +991,16 @@ Beat me: [link]</pre></div>
   var NAMES = { "+": "Addition", "-": "Subtraction", "×": "Multiplication", "÷": "Division" };
   var GAMES_FOR_PACE = 7;
   function comparison(score, before) {
-    if (!score) return '<b class="below">No right answers this time</b><small>It counts as 0 in your averages.</small>';
-    if (!before.length) return "<b>Your first mark is set</b><small>Next time, beat it.</small>";
+    if (!score) return '<b class="below">None right</b><small>Counts as 0</small>';
+    if (!before.length) return "<b>First score</b><small>Now beat it</small>";
     const scores = before.map((r) => r.score), best = Math.max(...scores);
     const gap = Math.round(score - mean(scores.slice(-30)));
-    const average = before.length < 30 ? "your average so far" : "your 30-game average";
+    const average = before.length < 30 ? "average so far" : "30-game average";
     const first = gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? "above" : "below"} ${average}`;
-    const second = score > best ? `<em>New best, by ${score - best}</em>` : score === best ? "Equals your best" : `Your best is ${best}`;
+    const second = score > best ? `<em>New best, +${score - best}</em>` : score === best ? "Equals best" : `Best ${best}`;
     return `<b class="${gap < 0 ? "below" : ""}">${first}</b><small>${second}</small>`;
   }
-  function sections(kind, now, before) {
+  function sections(now, before) {
     const recent = before.slice(-30);
     const usual = recent.length < GAMES_FOR_PACE ? null : Array.from({ length: SECTIONS }, (_, i) => Math.round(mean(recent.map((r) => r.sections[i] ?? 0))));
     const cells = now.map((n, i) => {
@@ -1009,7 +1008,7 @@ Beat me: [link]</pre></div>
       const look = usual ? paceOf(gap) : "";
       return `<li class="${look}"><b>${n}</b>${usual ? `<small>${signed(gap)}</small>` : ""}</li>`;
     }).join("");
-    return `<section class="pace"><h2>Right answers every 20 seconds</h2><ol class="sections">${cells}</ol><p class="note">${usual ? "Below each: against your usual. Green is 2 or more ahead, amber is within 1, outlined is 2 or more behind." : `From your ${GAMES_FOR_PACE + 1}th ${kind} round, each block is compared with your usual pace.`}</p></section>`;
+    return `<section class="pace"><h2>Every 20 seconds</h2><ol class="sections">${cells}</ol><p class="note">${usual ? "Against your usual: green ahead, amber level, outline behind" : `Compared with your usual from round ${GAMES_FOR_PACE + 1}`}</p></section>`;
   }
   var REPLAY_MS = 1500;
   function reveal(root2, { result }, before) {
@@ -1047,7 +1046,7 @@ Beat me: [link]</pre></div>
         marks[second].className = markClass(result.perSecond[second]);
       }
       number.textContent = String(count);
-      const text = count > best ? "Past your best" : count > average ? "Past your average" : "";
+      const text = count > best ? "Past best" : count > average ? "Past average" : "";
       if (live.textContent !== text) live.textContent = text;
       if (reached < marks.length) frame = requestAnimationFrame(step);
       else finish2();
@@ -1069,12 +1068,12 @@ Beat me: [link]</pre></div>
     <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before)}</p><b id="live" aria-hidden="true"></b></div></div>
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
-      ${history.length > 1 ? `<section><h2>Your ${daily ? "daily" : "practice"} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ""}
-      <div class="actions"><button class="main" id="${daily ? "progress" : "again"}">${daily ? "See your progress" : "Practise again"}</button><div class="pair">${daily ? '<button class="second" id="again">Practise</button>' : ""}<button class="second" id="home">Done</button></div></div>
-      ${sections(saved.kind, result.sections, before)}
-      ${facts([[daily ? "Today's longest run" : "Longest run", result.longestRun], ["All-time longest", bestRun], ["Wrong answers", saved.misses]])}
-      ${ops.length ? `<section><h2>Typical time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
-      ${slow.length ? `<section><h2>The ones that held you up</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}
+      ${history.length > 1 ? `<section><h2>${daily ? "Daily" : "Practice"} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ""}
+      <div class="actions"><button class="main" id="${daily ? "progress" : "again"}">${daily ? "Progress" : "Again"}</button><div class="pair">${daily ? '<button class="second" id="again">Practice</button>' : ""}<button class="second" id="home">Done</button></div></div>
+      ${sections(result.sections, before)}
+      ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
+      ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
+      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}
     </div>
   </main>`;
     el(root2, "#again").addEventListener("click", go.practise);

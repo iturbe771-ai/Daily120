@@ -28,14 +28,14 @@ export function previewScreen(root: HTMLElement, home: () => void, view = 0): vo
   const enough = s.players >= PLAYERS_FOR_CURVE;
   root.innerHTML = `
   <main class="result preview">
-    <p class="banner"><b>Design preview.</b> Every score and player below is made up.</p>
+    <p class="banner"><b>Preview.</b> All made up</p>
     <header><strong>Round 37</strong><button class="link" id="back">Close</button></header>
-    <div class="score"><h1>${YOU}</h1><div class="verdict"><p><b>7 above your 30-game average</b><small><em>New best, by 2</em></small></p></div></div>
+    <div class="score"><h1>${YOU}</h1><div class="verdict"><p><b>7 above 30-game average</b><small><em>New best, +2</em></small></p></div></div>
     ${stripHtml(PER_SECOND, 'Sample strip')}
-    <section><h2>${enough && s.betterThan ? `Better than ${s.betterThan}% of players so far` : `${s.tied > 1 ? 'Joint ' : ''}${ordinal(s.rank)} of ${s.players} ${view ? 'Australians' : 'players'} so far`}</h2>
+    <section><h2>${enough && s.betterThan ? `Better than ${s.betterThan}% so far` : `${s.tied > 1 ? 'Joint ' : ''}${ordinal(s.rank)} of ${s.players} ${view ? 'Australians' : 'players'} so far`}</h2>
       ${tabs('view', ['Everyone', 'Australia'], view)}
-      ${enough ? distributionChart(counts, YOU, 48, s.median) : `<p class="few">The chart appears once ${PLAYERS_FOR_CURVE} Australians have played. With fewer, a percentage would mislead.</p>`}
-      <p class="note left">${plural(s.players, 'player')}. Provisional until the round closes at midnight UTC.</p></section>
+      ${enough ? distributionChart(counts, YOU, 48, s.median) : `<p class="few">Chart from ${PLAYERS_FOR_CURVE} players</p>`}
+      <p class="note left">${plural(s.players, 'player')}. Final at midnight UTC</p></section>
     <div class="actions"><button class="main" id="share" aria-expanded="false">Share result</button><pre id="message" hidden>Daily 120 #37
 55 correct in 120 seconds
 ↑ 7 above my average
@@ -44,9 +44,9 @@ Better than ${standing(SAMPLE, YOU)!.betterThan}% of players
 New personal best
 
 Beat me: [link]</pre></div>
-    <section><h2>The Sunday Club</h2><ol class="league">${LEAGUE.map(([n, score, avg], i) => `<li class="${n === 'You' ? 'you' : ''}"><span>${i + 1}</span><b>${n}</b><span>${score}</span><small>${avg}</small></li>`).join('')}</ol><p class="note left">Today, then 30-day average. 4 of 6 have played.</p></section>
-    <section><h2>Your daily rounds</h2>${historyChart(HISTORY, { show: 30, height: 170, byDate: true })}</section>
-    <p class="note left">Below this: 20-second blocks, runs, time per operation and slowest sums, as they are now.</p>
+    <section><h2>The Sunday Club</h2><ol class="league">${LEAGUE.map(([n, score, avg], i) => `<li class="${n === 'You' ? 'you' : ''}"><span>${i + 1}</span><b>${n}</b><span>${score}</span><small>${avg}</small></li>`).join('')}</ol><p class="note left">Today, 30-day average. 4 of 6 played</p></section>
+    <section><h2>Daily rounds</h2>${historyChart(HISTORY, { show: 30, height: 170, byDate: true })}</section>
+    <p class="note left">Rest as now</p>
   </main>`;
   el(root, '#back').addEventListener('click', home);
   el(root, '#view').addEventListener('click', (e) => {
